@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 import { GET, POST } from "./route";
@@ -23,6 +24,12 @@ vi.mock("@/operations/system-ops", () => mockedOps);
 vi.mock("@/lib/auth-helpers", () => ({
   requireAgentOrSessionAuth: vi.fn().mockResolvedValue({ authorized: true }),
 }));
+
+async function expectResponse(promise: Promise<Response | undefined>): Promise<Response> {
+  const r = await promise;
+  if (!r) throw new Error("Expected a response");
+  return r;
+}
 
 describe("System API Route", () => {
   beforeEach(() => {
@@ -53,7 +60,7 @@ describe("System API Route", () => {
 
       mockedOps.getSystemData.mockResolvedValue(mockData);
 
-      const response = await GET();
+      const response = await expectResponse(GET(new NextRequest("http://localhost/api/system")));
       const json = await response.json();
 
       expect(mockedOps.getSystemData).toHaveBeenCalledTimes(1);
@@ -63,7 +70,7 @@ describe("System API Route", () => {
     it("returns 500 when operation fails", async () => {
       mockedOps.getSystemData.mockRejectedValue(new Error("Failed"));
 
-      const response = await GET();
+      const response = await expectResponse(GET(new NextRequest("http://localhost/api/system")));
       const json = await response.json();
 
       expect(response.status).toBe(500);
@@ -78,7 +85,7 @@ describe("System API Route", () => {
         message: "Password updated successfully",
       });
 
-      const request = new Request("http://localhost/api/system", {
+      const request = new NextRequest("http://localhost/api/system", {
         method: "POST",
         body: JSON.stringify({
           action: "change_password",
@@ -86,7 +93,7 @@ describe("System API Route", () => {
         }),
       });
 
-      const response = await POST(request);
+      const response = await expectResponse(POST(request));
       const json = await response.json();
 
       expect(mockedOps.changePassword).toHaveBeenCalledWith("old", "new");
@@ -100,7 +107,7 @@ describe("System API Route", () => {
         error: "Current password is incorrect",
       });
 
-      const request = new Request("http://localhost/api/system", {
+      const request = new NextRequest("http://localhost/api/system", {
         method: "POST",
         body: JSON.stringify({
           action: "change_password",
@@ -108,7 +115,7 @@ describe("System API Route", () => {
         }),
       });
 
-      const response = await POST(request);
+      const response = await expectResponse(POST(request));
       const json = await response.json();
 
       expect(response.status).toBe(401);
@@ -121,7 +128,7 @@ describe("System API Route", () => {
         message: "Activity log cleared",
       });
 
-      const request = new Request("http://localhost/api/system", {
+      const request = new NextRequest("http://localhost/api/system", {
         method: "POST",
         body: JSON.stringify({
           action: "clear_activity_log",
@@ -129,7 +136,7 @@ describe("System API Route", () => {
         }),
       });
 
-      const response = await POST(request);
+      const response = await expectResponse(POST(request));
       const json = await response.json();
 
       expect(mockedOps.clearActivityLog).toHaveBeenCalledTimes(1);
@@ -137,7 +144,7 @@ describe("System API Route", () => {
     });
 
     it("returns 400 for unknown action", async () => {
-      const request = new Request("http://localhost/api/system", {
+      const request = new NextRequest("http://localhost/api/system", {
         method: "POST",
         body: JSON.stringify({
           action: "unknown_action",
@@ -145,7 +152,7 @@ describe("System API Route", () => {
         }),
       });
 
-      const response = await POST(request);
+      const response = await expectResponse(POST(request));
       const json = await response.json();
 
       expect(response.status).toBe(400);

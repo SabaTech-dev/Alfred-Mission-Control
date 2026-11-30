@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { NextRequest } from "next/server";
 import { GET, POST, DELETE } from "./route";
 import fs from "fs";
 import path from "path";
@@ -10,6 +11,12 @@ vi.mock("@/lib/auth-helpers", () => ({
 }));
 
 const mockRequest = new Request("http://localhost:3000/api/system/backups");
+
+async function expectResponse(promise: Promise<Response | undefined>): Promise<Response> {
+  const r = await promise;
+  if (!r) throw new Error("Expected a response");
+  return r;
+}
 
 const BACKUP_DIR = path.join(
   process.env.OPENCLAW_DIR || path.join(process.env.HOME || "/root", ".openclaw"),
@@ -31,7 +38,7 @@ describe("Backup System API", () => {
   });
 
   it("GET /api/system/backups should return 200 with empty list", async () => {
-    const response = await GET(mockRequest as any);
+    const response = await expectResponse(GET(mockRequest as any));
     expect(response.status).toBe(200);
     const data = await response.json();
     expect(data.backups).toBeDefined();
@@ -40,7 +47,7 @@ describe("Backup System API", () => {
   });
 
   it("POST /api/system/backups should create backup with status completed", async () => {
-    const response = await POST(mockRequest as any);
+    const response = await expectResponse(POST(mockRequest as any));
     expect(response.status).toBe(201);
     const data = await response.json();
     expect(data.id).toBeDefined();
@@ -52,39 +59,39 @@ describe("Backup System API", () => {
 
   it("GET after POST should show the created backup", async () => {
     await POST(mockRequest as any);
-    const response = await GET(mockRequest as any);
+    const response = await expectResponse(GET(mockRequest as any));
     const data = await response.json();
     expect(data.total).toBeGreaterThanOrEqual(1);
     expect(data.backups[0].status).toBe("completed");
   });
 
   it("DELETE should remove backup by id", async () => {
-    const createResp = await POST(mockRequest as any);
+    const createResp = await expectResponse(POST(mockRequest as any));
     const { id } = await createResp.json();
 
-    const request = new Request(`http://localhost/api/system/backups?id=${id}`);
-    const delResp = await DELETE(request);
+    const request = new NextRequest(`http://localhost/api/system/backups?id=${id}`);
+    const delResp = await expectResponse(DELETE(request));
     expect(delResp.status).toBe(200);
 
     const delData = await delResp.json();
     expect(delData.deleted).toBe(id);
 
     // Verify it's gone from list
-    const listResp = await GET(mockRequest as any);
+    const listResp = await expectResponse(GET(mockRequest as any));
     const listData = await listResp.json();
     const found = listData.backups.find((b: { id: string }) => b.id === id);
     expect(found).toBeUndefined();
   });
 
   it("DELETE nonexistent backup should return 404", async () => {
-    const request = new Request("http://localhost/api/system/backups?id=nonexistent-id");
-    const response = await DELETE(request);
+    const request = new NextRequest("http://localhost/api/system/backups?id=nonexistent-id");
+    const response = await expectResponse(DELETE(request));
     expect(response.status).toBe(404);
   });
 
   it("DELETE without id should return 400", async () => {
-    const request = new Request("http://localhost/api/system/backups");
-    const response = await DELETE(request);
+    const request = new NextRequest("http://localhost/api/system/backups");
+    const response = await expectResponse(DELETE(request));
     expect(response.status).toBe(400);
   });
 
@@ -93,13 +100,13 @@ describe("Backup System API", () => {
     await POST(mockRequest as any);
     await POST(mockRequest as any);
 
-    const response = await GET(mockRequest as any);
+    const response = await expectResponse(GET(mockRequest as any));
     const data = await response.json();
     expect(data.total).toBeGreaterThanOrEqual(3);
   });
 
   it("POST backup should have valid UUID id", async () => {
-    const response = await POST(mockRequest as any);
+    const response = await expectResponse(POST(mockRequest as any));
     const data = await response.json();
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
     expect(data.id).toMatch(uuidRegex);

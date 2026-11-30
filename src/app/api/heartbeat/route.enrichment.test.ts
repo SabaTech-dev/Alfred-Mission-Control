@@ -33,11 +33,14 @@ function fixtureDir(agentList: unknown): string {
   return dir;
 }
 
-function callGet(agentId?: string) {
+async function callGet(agentId?: string) {
   const url = agentId
     ? `http://localhost/api/heartbeat?agentId=${agentId}`
     : "http://localhost/api/heartbeat";
-  return import("./route").then((mod) => mod.GET(new Request(url) as never));
+  const mod = await import("./route");
+  const response = await mod.GET(new Request(url) as never);
+  if (!response) throw new Error("Expected a response");
+  return response;
 }
 
 describe("/api/heartbeat enrichment", () => {
