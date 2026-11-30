@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync, existsSync, copyFileSync } from "fs";
 
 // Force NODE_ENV=development BEFORE any imports that might load React.
 // React 19's production build does not export act(), which breaks @testing-library/react.
-process.env.NODE_ENV = "development";
+// (NODE_ENV is typed read-only in @types/node; it is writable at runtime.)
+(process.env as { NODE_ENV?: string }).NODE_ENV = "development";
 
 /**
  * Fix React 19 act() under Vite 7 + Node 26.
@@ -62,9 +63,12 @@ export default defineConfig({
     exclude: ["e2e/**/*"],
     testTimeout: 30000,
     hookTimeout: 30000,
-    deps: {
-      inline: [/react/, /@testing-library/],
-      fallbackCJS: true,
+    server: {
+      deps: {
+        // Vitest 4 moved `deps.inline` to `server.deps.inline`; `fallbackCJS`
+        // was removed from the API (CJS deps are handled by Vite natively).
+        inline: [/react/, /@testing-library/],
+      },
     },
     coverage: {
       provider: "v8",

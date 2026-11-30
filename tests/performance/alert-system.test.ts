@@ -44,9 +44,9 @@ describe('Alert System', () => {
     it('should assign INFO, WARN, or CRITICAL severity levels', async () => {
       const { createAlert } = await import('../../scripts/alert-system.js');
 
-      const infoAlert = createAlert({ level: 'INFO', category: 'system', message: 'Check complete' });
-      const warnAlert = createAlert({ level: 'WARN', category: 'api', message: 'Slow endpoint' });
-      const criticalAlert = createAlert({ level: 'CRITICAL', category: 'api', message: 'Endpoint down' });
+      const infoAlert = createAlert({ level: 'INFO', category: 'system', message: 'Check complete', endpoint: null, value: null, threshold: null });
+      const warnAlert = createAlert({ level: 'WARN', category: 'api', message: 'Slow endpoint', endpoint: '/api/kanban/tasks', value: 120, threshold: 100 });
+      const criticalAlert = createAlert({ level: 'CRITICAL', category: 'api', message: 'Endpoint down', endpoint: '/api/system', value: 500, threshold: 100 });
 
       expect(infoAlert.level).toBe('INFO');
       expect(warnAlert.level).toBe('WARN');
@@ -56,8 +56,8 @@ describe('Alert System', () => {
     it('should persist alerts to file', async () => {
       const { createAlert, loadAlerts } = await import('../../scripts/alert-system.js');
 
-      createAlert({ level: 'WARN', category: 'api', message: 'Test alert 1' });
-      createAlert({ level: 'CRITICAL', category: 'api', message: 'Test alert 2' });
+      createAlert({ level: 'WARN', category: 'api', message: 'Test alert 1', endpoint: '/api/system', value: 150, threshold: 100 });
+      createAlert({ level: 'CRITICAL', category: 'api', message: 'Test alert 2', endpoint: '/api/system', value: 500, threshold: 100 });
 
       const alerts = loadAlerts();
       expect(alerts).toHaveLength(2);
@@ -72,7 +72,7 @@ describe('Alert System', () => {
 
       // Create more alerts than the max
       for (let i = 0; i < MAX_ALERTS + 5; i++) {
-        createAlert({ level: 'INFO', category: 'api', message: `Alert ${i}` });
+        createAlert({ level: 'INFO', category: 'api', message: `Alert ${i}`, endpoint: '/api/system', value: i, threshold: 100 });
       }
 
       const alerts = loadAlerts();
@@ -92,10 +92,10 @@ describe('Alert System', () => {
     it('should filter alerts by level', async () => {
       const { createAlert, loadAlerts } = await import('../../scripts/alert-system.js');
 
-      createAlert({ level: 'INFO', category: 'system', message: 'Info 1' });
-      createAlert({ level: 'WARN', category: 'api', message: 'Warn 1' });
-      createAlert({ level: 'CRITICAL', category: 'api', message: 'Critical 1' });
-      createAlert({ level: 'WARN', category: 'api', message: 'Warn 2' });
+      createAlert({ level: 'INFO', category: 'system', message: 'Info 1', endpoint: null, value: null, threshold: null });
+      createAlert({ level: 'WARN', category: 'api', message: 'Warn 1', endpoint: '/api/kanban/tasks', value: 120, threshold: 100 });
+      createAlert({ level: 'CRITICAL', category: 'api', message: 'Critical 1', endpoint: '/api/system', value: 500, threshold: 100 });
+      createAlert({ level: 'WARN', category: 'api', message: 'Warn 2', endpoint: '/api/kanban/tasks', value: 180, threshold: 100 });
 
       const allAlerts = loadAlerts();
       const warnAlerts = allAlerts.filter((a: any) => a.level === 'WARN');
@@ -105,9 +105,9 @@ describe('Alert System', () => {
     it('should filter alerts by category', async () => {
       const { createAlert, loadAlerts } = await import('../../scripts/alert-system.js');
 
-      createAlert({ level: 'INFO', category: 'system', message: 'System check' });
-      createAlert({ level: 'WARN', category: 'api', message: 'API slow' });
-      createAlert({ level: 'WARN', category: 'lighthouse', message: 'Score low' });
+      createAlert({ level: 'INFO', category: 'system', message: 'System check', endpoint: null, value: null, threshold: null });
+      createAlert({ level: 'WARN', category: 'api', message: 'API slow', endpoint: '/api/kanban/tasks', value: 120, threshold: 100 });
+      createAlert({ level: 'WARN', category: 'lighthouse', message: 'Score low', endpoint: '/', value: 85, threshold: 90 });
 
       const allAlerts = loadAlerts();
       const apiAlerts = allAlerts.filter((a: any) => a.category === 'api');
@@ -127,6 +127,8 @@ describe('Historical Tracker', () => {
           { endpoint: '/api/kanban/tasks', responseTime: 3, status: 'OK' },
         ],
         alertCount: 0,
+        lighthouseScores: null,
+        bundleSize: null,
       });
 
       const history = loadHistory();
@@ -142,6 +144,8 @@ describe('Historical Tracker', () => {
         recordDataPoint({
           apiResponseTimes: [{ endpoint: '/api/system', responseTime: i, status: 'OK' }],
           alertCount: 0,
+          lighthouseScores: null,
+          bundleSize: null,
         });
       }
 
@@ -165,10 +169,13 @@ describe('Historical Tracker', () => {
         recordDataPoint({
           apiResponseTimes: [{ endpoint: '/api/system', responseTime: ms, status: 'OK' }],
           alertCount: 0,
+          lighthouseScores: null,
+          bundleSize: null,
         });
       }
 
       const trend = getEndpointTrend('/api/system');
+      if (!trend) throw new Error('Expected a trend');
       expect(trend).toBeDefined();
       expect(trend.avg).toBeCloseTo(10, 1);
       expect(trend.min).toBe(5);
@@ -190,10 +197,13 @@ describe('Historical Tracker', () => {
         recordDataPoint({
           apiResponseTimes: [{ endpoint: '/api/system', responseTime: ms, status: 'OK' }],
           alertCount: 0,
+          lighthouseScores: null,
+          bundleSize: null,
         });
       }
 
       const trend = getEndpointTrend('/api/system');
+      if (!trend) throw new Error('Expected a trend');
       expect(trend).toBeDefined();
       expect(trend.isDegradading).toBe(true);
     });

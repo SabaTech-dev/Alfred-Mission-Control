@@ -305,7 +305,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
           };
           
           // Buscar métricas específicas en los audits
-          for (const audit of Object.values(data.audits)) {
+          for (const audit of Object.values(data.audits) as { id: string; numericValue: number }[]) {
             switch (audit.id) {
               case 'first-contentful-paint':
                 baselineMetrics.fcp = audit.numericValue / 1000; // Convertir a segundos
