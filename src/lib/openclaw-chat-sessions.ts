@@ -2,10 +2,10 @@
 
 export interface AgentSession {
   key: string;
-  label?: string;
-  model?: string;
-  status?: string;
-  updatedAt?: string;
+  sessionId: string;
+  updatedAt: number;
+  label: string;
+  isMain: boolean;
 }
 
 export function listAgentSessions(agentId: string): AgentSession[] {
@@ -16,10 +16,12 @@ export function resolveCanonicalSession(agentId: string): AgentSession | null {
   return null;
 }
 
-export function getAgentSessionsDir(): string {
+export function getAgentSessionsDir(_agentId: string): string {
   return "";
 }
 
-export function readAgentSessionStore(): Record<string, unknown> {
-  return {};
+export function readAgentSessionStore(_agentId: string): {
+  records: Record<string, Record<string, unknown>>;
+} {
+  return { records: {} };
 }

@@ -56,7 +56,13 @@ const CLI_CACHE_TTL_MS = 60_000;
 const CLI_TIMEOUT_MS = 5_000;
 const CLI_LABEL = "openclaw-agents-list";
 
-type CliAgentEntry = { id: string;[k: string]: unknown };
+type CliAgentEntry = {
+  id: string;
+  identityName?: string;
+  workspace?: string;
+  model?: string;
+  [k: string]: unknown;
+};
 
 let _cliCacheEntry: {
   promise: Promise<Map<string, CliAgentEntry>>;
@@ -356,7 +362,7 @@ function loadAgentsFromConfig(
         // loop free and lets concurrent renders share a single CLI call.
 
         // Read openclaw.json to extract allowAgents for hierarchy
-        let configAllowAgentsMap = new Map<string, { allowAgents: string[]; allowAgentsDetails: { id: string; name: string; emoji: string; color: string }[] }>();
+        const configAllowAgentsMap = new Map<string, { allowAgents: string[]; allowAgentsDetails: { id: string; name: string; emoji: string; color: string }[] }>();
         try {
           const configPath = join(OPENCLAW_DIR, "openclaw.json");
           if (existsSync(configPath)) {

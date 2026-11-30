@@ -36,7 +36,7 @@ export function AgentConnection({ from, to, status }: AgentConnectionProps) {
   );
   
   const points = curve.getPoints(20);
-  const linePoints = points.map(p => [p.x, p.y, p.z] as [number, number, number]);
+  const linePoints = points.map((p: any) => [p.x, p.y, p.z] as [number, number, number]);
   
   // Color based on status
   const lineColor = status === 'active' ? '#22c55e' : '#666666';

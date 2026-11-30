@@ -45,6 +45,7 @@ export default function AgentDesk({
   deskPosition,
   deskRotation = [0, 0, 0],
   avatarState,
+  currentTask,
   onClick,
   isSelected,
   useSharedTable = false,
@@ -180,15 +181,15 @@ export default function AgentDesk({
           position={[0, 0.75, 0]}
           castShadow
           receiveShadow
-          onClick={(e) => {
+          onClick={(e: any) => {
             e.stopPropagation();
             onClick();
           }}
-          onPointerOver={(e) => {
+          onPointerOver={(e: any) => {
             e.stopPropagation();
             setHovered(true);
           }}
-          onPointerOut={(e) => {
+          onPointerOut={(e: any) => {
             e.stopPropagation();
             setHovered(false);
           }}
@@ -202,9 +203,9 @@ export default function AgentDesk({
       )}
 
       {/* Monitor */}
-      <group 
-        position={[0, 1.5, -0.5]} 
-        onClick={(e) => {
+      <group
+        position={[0, 1.5, -0.5]}
+        onClick={(e: any) => {
           e.stopPropagation();
           onClick();
         }}

@@ -16,6 +16,13 @@ export async function GET(request: NextRequest) {
     const stats = await cachedSystemStats.get();
     const responseTimeMs = Date.now() - startTime;
 
+    if (!stats) {
+      return NextResponse.json(
+        { error: "Failed to fetch performance metrics" },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json({
       timestamp: new Date().toISOString(),
       cpu: {

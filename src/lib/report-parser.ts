@@ -18,6 +18,7 @@ export interface ParsedReport {
   reportId: string;
   agent: string;
   serviceType: OpportunitySource;
+  sourceType: "internal_report" | "business_opportunity" | "auto_sync";
   target: string;
   date: string | null;
   title: string;

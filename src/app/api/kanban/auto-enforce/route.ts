@@ -33,6 +33,8 @@ export const dynamic = "force-dynamic";
 const STALE_TASK_WARNING_MS = parseMsEnv('KANBAN_STALE_WARNING_HOURS', 1) * 60 * 60 * 1000;
 const REVIEW_ESCALATE_MS = parseMsEnv('KANBAN_REVIEW_ESCALATE_HOURS', 2) * 60 * 60 * 1000;
 const REVIEW_NO_COMMENT_MS = parseMsEnv('KANBAN_REVIEW_NO_COMMENT_HOURS', 2) * 60 * 60 * 1000;
+// Auto-generated (LTG) tasks escalate to Alfred once stale in backlog.
+const AUTO_GENERATED_STALE_MS = parseMsEnv('KANBAN_AUTO_GENERATED_STALE_HOURS', 24) * 60 * 60 * 1000;
 
 function parseMsEnv(key: string, defaultHours: number): number {
   const val = process.env[key];
@@ -102,7 +104,7 @@ function getLastCommentTime(taskId: string): number | null {
   try {
     const comments = listTaskComments({ taskId });
     if (comments.length === 0) return null;
-    return new Date(comments[comments.length - 1].created_at).getTime();
+    return new Date(comments[comments.length - 1].createdAt).getTime();
   } catch (error) {
     console.error(`[auto-enforce] Error getting comments for ${taskId}:`, error);
     return null;

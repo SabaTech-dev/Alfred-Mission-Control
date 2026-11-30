@@ -27,7 +27,7 @@ export interface PipelineTask {
   createdAt: string;
   updatedAt: string;
   workboardRef?: string;
-  progress: number; // 0-100
+  progress?: number; // 0-100; filled from stage when omitted at parse time
 }
 
 const STAGE_LABELS: Record<PipelineStage, string> = {

@@ -14,6 +14,10 @@ const Office3D = dynamic(() => import('@/components/Office3D/Office3D'), {
   ),
 });
 
+import type { AgentConfig } from '@/components/Office3D/agentsConfig';
+
 export default function Office3DClient({ initialAgents }: { initialAgents: unknown[] }) {
-  return <Office3D initialAgents={initialAgents} />;
+  // The page payload is structurally AgentConfig but arrives untyped from
+  // openclaw.json; Office3D applies its own runtime defaults.
+  return <Office3D initialAgents={initialAgents as AgentConfig[]} />;
 }

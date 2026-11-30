@@ -40,7 +40,7 @@ export interface Suggestion {
     target?: string;
     value?: string;
   };
-  metadata?: Record<string, string | number>;
+  metadata?: Record<string, string | number | boolean>;
   createdAt: string;
   dismissedAt?: string;
   appliedAt?: string;

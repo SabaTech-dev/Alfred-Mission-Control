@@ -226,7 +226,7 @@ export default function SystemHealthPage() {
                     gap: "10px",
                   }}
                 >
-                  {checks.map((check) => (
+                  {checks.map((check: HealthCheck) => (
                     <ServiceCard key={check.name} check={check} />
                   ))}
                 </div>

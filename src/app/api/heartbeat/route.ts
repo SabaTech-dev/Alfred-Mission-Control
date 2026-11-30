@@ -6,6 +6,7 @@ import { getAgentIdentity } from "@/lib/kanban/kanban-agents";
 import { enrichHeartbeats, type SessionUsageEntry, type StatusEntry } from "@/lib/heartbeat-metrics";
 import { collectUsageFromFiles, getRecentTokenHistoryByAgent } from "@/lib/usage-collector";
 import { getAgentStatusList } from "@/operations";
+import type { AgentHeartbeat } from "@/lib/heartbeat-types";
 
 export const dynamic = "force-dynamic";
 
