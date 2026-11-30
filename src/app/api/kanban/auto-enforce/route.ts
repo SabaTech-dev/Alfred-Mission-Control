@@ -34,6 +34,11 @@ const STALE_TASK_WARNING_MS = parseMsEnv('KANBAN_STALE_WARNING_HOURS', 1) * 60 *
 const REVIEW_ESCALATE_MS = parseMsEnv('KANBAN_REVIEW_ESCALATE_HOURS', 2) * 60 * 60 * 1000;
 const REVIEW_NO_COMMENT_MS = parseMsEnv('KANBAN_REVIEW_NO_COMMENT_HOURS', 2) * 60 * 60 * 1000;
 // Auto-generated (LTG) tasks escalate to Alfred once stale in backlog.
+// History: the threshold constant was referenced since the feature landed
+// (04362fe, 2026-06-05) but never defined, so the escalation path threw a
+// swallowed ReferenceError until 2026-11-30. No intended value was ever
+// recorded; 24h keeps auto-generated tasks quieter than the human-task
+// thresholds above and is tunable per environment.
 const AUTO_GENERATED_STALE_MS = parseMsEnv('KANBAN_AUTO_GENERATED_STALE_HOURS', 24) * 60 * 60 * 1000;
 
 function parseMsEnv(key: string, defaultHours: number): number {

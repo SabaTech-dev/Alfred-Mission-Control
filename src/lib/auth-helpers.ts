@@ -30,17 +30,17 @@ import { validateAgentAuth } from "@/lib/agent-auth";
 import { jwtUtils } from "@/lib/jwt-utils";
 import { sessionStore } from "@/lib/session-store";
 
-export interface AuthResult {
-  authorized: boolean;
-  error?: NextResponse;
-}
+/**
+ * Discriminated auth results: `error` is guaranteed on the failure branch,
+ * so `if (!auth.authorized) return auth.error;` can never return undefined.
+ */
+export type AuthResult =
+  | { authorized: true }
+  | { authorized: false; error: NextResponse };
 
-export interface AgentOrSessionAuthResult {
-  authorized: boolean;
-  authType?: "agent" | "session";
-  agentId?: string;
-  error?: NextResponse;
-}
+export type AgentOrSessionAuthResult =
+  | { authorized: true; authType: "agent" | "session"; agentId?: string }
+  | { authorized: false; error: NextResponse };
 
 export async function requireAuth(request: NextRequest): Promise<AuthResult> {
   const token = extractToken(request);

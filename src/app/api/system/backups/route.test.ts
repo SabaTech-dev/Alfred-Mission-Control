@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import { NextRequest } from "next/server";
-import { GET, POST, DELETE } from "./route";
 import fs from "fs";
+import os from "os";
 import path from "path";
 
 // Mock auth-helpers - all requests authenticated by default
@@ -9,6 +9,14 @@ vi.mock("@/lib/auth-helpers", () => ({
   requireAuth: vi.fn().mockResolvedValue({ authorized: true }),
   requireAgentOrSessionAuth: vi.fn().mockResolvedValue({ authorized: true }),
 }));
+
+// Isolation: the backups route resolves OPENCLAW_DIR at module load and
+// used to operate on the REAL ~/.openclaw/backups directory. Point it at a
+// throwaway temp dir BEFORE the dynamic import below.
+const TEST_OPENCLAW_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "amc-backups-test-"));
+process.env.OPENCLAW_DIR = TEST_OPENCLAW_DIR;
+
+const { GET, POST, DELETE } = await import("./route");
 
 const mockRequest = new Request("http://localhost:3000/api/system/backups");
 
@@ -18,10 +26,7 @@ async function expectResponse(promise: Promise<Response | undefined>): Promise<R
   return r;
 }
 
-const BACKUP_DIR = path.join(
-  process.env.OPENCLAW_DIR || path.join(process.env.HOME || "/root", ".openclaw"),
-  "backups"
-);
+const BACKUP_DIR = path.join(TEST_OPENCLAW_DIR, "backups");
 
 const indexPath = path.join(BACKUP_DIR, "index.json");
 
@@ -112,3 +117,14 @@ describe("Backup System API", () => {
     expect(data.id).toMatch(uuidRegex);
   });
 });
+
+afterAll(() => {
+  // Remove the throwaway OPENCLAW_DIR tree (backups + index included).
+  try {
+    fs.rmSync(TEST_OPENCLAW_DIR, { recursive: true, force: true });
+  } catch {
+    // best-effort cleanup
+  }
+  delete process.env.OPENCLAW_DIR;
+});
+
