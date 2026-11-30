@@ -10,7 +10,9 @@ const nextConfig = {
   poweredByHeader: false,
 
   typescript: {
-    ignoreBuildErrors: true,
+    // Type errors fail the build again (tree reached 0 tsc errors on
+    // 2026-11-30; TS 6.0.3 aligned with Next's supported range).
+    ignoreBuildErrors: false,
   },
 
   outputFileTracingRoot: __dirname,
