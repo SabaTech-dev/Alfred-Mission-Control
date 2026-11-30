@@ -40,7 +40,7 @@ Un dashboard en tiempo real y centro de control para instancias de agentes de IA
 
 | Característica | Descripción |
 |----------------|-------------|
-| **Navegador de Memoria** | Edita MEMORY.md con vista previa en vivo, nube de palabras |
+| **Navegador de Memoria** | Edita MEMORY.md con vista previa en vivo, nube de palabras, pestaña LCM Memory (lossless-claw) |
 | **Navegador de Archivos** | Navega workspaces con visualización 2D/3D, visor PDF con pantalla completa |
 | **Búsqueda Global** | Búsqueda de texto completo en archivos de memoria y workspace |
 | **Dashboard Git** | Estado del repositorio, info de branches, acciones rápidas |
@@ -395,7 +395,7 @@ alfred-mission-control/
 | `/sessions` | Sesiones | Historial de sesiones y transcripciones |
 | `/chat` | Chat | Chat directo con agentes vía gateway streaming |
 | `/analytics` | Analíticas | Gráficos, costos, métricas de eficiencia |
-| `/memory` | Memoria | Editor de base de conocimientos |
+| `/memory` | Memoria | Editor de base de conocimientos + LCM Memory (lossless-claw) |
 | `/files` | Archivos | Navegador de archivos (2D/3D) |
 | `/system` | Sistema | Monitor de hardware y servicios |
 | `/cron` | Cron | Programador de jobs |
@@ -545,6 +545,7 @@ Comparado con el Alfred Mission Control original:
 | **Cron Rediseñado** | Vista moderna con timeline de tareas programadas |
 | **API de Agentes OpenClaw** | Auto-detectar y sincronizar agentes a proyectos |
 | **Integración Kanban para Agentes** | API REST completa para que agentes creen/reclamen/actualicen tareas |
+| **Memoria LCM** | Navegador de conversaciones lossless-claw con vista DAG y búsqueda FTS5 |
 
 ---
 
@@ -653,6 +654,38 @@ Si no hay tareas: responder con HEARTBEAT_OK
 
 ---
 
+## 🧠 Memoria LCM lossless-claw
+
+[lossless-claw](https://github.com/martian-engineering/lossless-claw) es un plugin que añade Lossless Context Management (LCM) a OpenClaw. Alfred Mission Control lo detecta automáticamente y añade una pestaña **LCM Memory** al Navegador de Memoria junto a las pestañas existentes de Editor y Nube de Palabras.
+
+### Qué Verás
+
+- **Conversaciones** — lista navegable de todas las sesiones registradas por LCM
+- **Mensajes** — hilos de conversación con estilo según el rol (user, assistant, system)
+- **DAG de Resúmenes** — grafo dirigido acíclico que muestra cómo se encadenan los resúmenes
+- **Búsqueda FTS5** — búsqueda de texto completo sobre todos los mensajes y resúmenes de LCM
+
+### Requisitos
+
+- Plugin [lossless-claw](https://github.com/martian-engineering/lossless-claw) instalado
+- Plugin habilitado en `openclaw.json`
+- Base de datos SQLite `lcm.db` presente en el workspace del agente
+
+### Configuración
+
+No se necesita ninguna configuración en Alfred Mission Control. Solo instala y habilita lossless-claw:
+
+```bash
+# Instalar lossless-claw (ver su repo para más detalles)
+# https://github.com/martian-engineering/lossless-claw
+```
+
+Luego habilítalo en `openclaw.json`. Alfred Mission Control auto-detecta el plugin y la base de datos en la siguiente carga de la página.
+
+LCM Memory es totalmente compatible con el editor estándar de MEMORY.md — ambos trabajan lado a lado sin conflictos.
+
+---
+
 ---
 
 ## Sincronización de Documentación i18n
@@ -736,5 +769,6 @@ MIT — ver [LICENSE](./LICENSE)
 - Desarrollado por [SabaTech](https://sabatech.dev)
 - [OpenClaw](https://openclaw.ai) — Runtime de agentes de IA
 - [OpenClaw Docs](https://docs.openclaw.ai)
+- [lossless-claw](https://github.com/martian-engineering/lossless-claw) — Plugin LCM para OpenClaw
 - [Comunidad Discord](https://discord.com/invite/clawd)
 - [GitHub Issues](../../issues)
