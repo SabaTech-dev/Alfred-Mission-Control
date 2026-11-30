@@ -33,13 +33,15 @@ const eslintConfig = [
       // codebase. These are downgraded to warnings so `npm run lint` is a
       // green gate today; tighten to "error" incrementally as the findings
       // are burned down.
-      //   no-explicit-any (89), react-hooks/set-state-in-effect (74),
+      //   no-explicit-any (96), react-hooks/set-state-in-effect (74),
       //   react-hooks/immutability+refs+purity (~21 legacy client patterns),
-      //   no-unused-vars (135, already warn-level in the preset),
+      //   no-unused-vars (81 — wave 2 removed the dead imports/consts; the
+      //   rest are exported symbols and forbidden-zone files),
       //   no-require-imports (intentional lazy `require()` for the
       //   node:sqlite compat layer in suggestions-*).
       // ------------------------------------------------------------------
       "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
       "@typescript-eslint/no-require-imports": "warn",
       "react-hooks/set-state-in-effect": "warn",
       "react-hooks/immutability": "warn",
