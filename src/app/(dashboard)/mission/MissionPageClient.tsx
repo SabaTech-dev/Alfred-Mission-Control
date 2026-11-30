@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useI18n } from "@/i18n/provider";
 import { MissionCard } from "@/components/MissionCard";
@@ -120,7 +121,7 @@ export default function MissionPageClient({ initialMission }: MissionPageClientP
             {t("mission.subtitle")}
           </p>
         </div>
-        <a
+        <Link
           href="/"
           className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:opacity-80"
           style={{
@@ -131,7 +132,7 @@ export default function MissionPageClient({ initialMission }: MissionPageClientP
         >
           <ArrowLeft className="h-4 w-4" />
           {t("mission.backToDashboard")}
-        </a>
+        </Link>
       </div>
 
       {/* View Mode */}

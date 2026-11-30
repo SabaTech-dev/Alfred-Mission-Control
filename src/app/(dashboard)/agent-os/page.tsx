@@ -806,7 +806,7 @@ function SharedMemoryPanel() {
               style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)" }}
             >
               <div className="px-5 py-3 text-sm font-semibold" style={{ borderBottom: "1px solid var(--border)" }}>
-                Search Results for "{searchQuery}"
+                Search Results for &quot;{searchQuery}&quot;
               </div>
               {results.length === 0 && !searching && (
                 <div className="p-8 text-center" style={{ color: "var(--text-muted)" }}>

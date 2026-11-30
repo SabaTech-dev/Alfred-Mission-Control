@@ -23,7 +23,7 @@ export function validateToolCall(toolName: string, args: any): { valid: boolean;
   return { valid: true };
 }
 
-export function safeToolCall(toolName: string, args: any, toolExecutor: Function) {
+export function safeToolCall(toolName: string, args: any, toolExecutor: (toolName: string, args: unknown) => Promise<unknown>) {
   const validation = validateToolCall(toolName, args);
   if (!validation.valid) {
     console.warn(`[tool-validation] Blocked invalid tool call: ${validation.error}`);

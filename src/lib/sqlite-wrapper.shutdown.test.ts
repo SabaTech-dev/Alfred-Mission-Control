@@ -54,7 +54,7 @@ describe("sqlite-wrapper shutdown handling", () => {
 
     // Shutdown must be a no-op for already-closed handles (no throw, and
     // closeAll count stays at zero).
-    let closedCount = 0;
+    const closedCount = 0;
     const before = sqliteWrapper.__getOpenDbCount();
     expect(before).toBe(0);
 
@@ -79,13 +79,13 @@ describe("sqlite-wrapper shutdown handling", () => {
 
     // Force re-registration path (the module guards with a flag, so we reset).
     sqliteWrapper.__resetForTesting();
-    // eslint-disable-next-line no-new
+     
     new Database(":memory:");
     const firstCalls = onSpy.mock.calls.length;
 
-    // eslint-disable-next-line no-new
+     
     new Database(":memory:");
-    // eslint-disable-next-line no-new
+     
     new Database(":memory:");
     const laterCalls = onSpy.mock.calls.length;
 

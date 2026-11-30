@@ -148,7 +148,7 @@ function parseTechRadar(content: string): { technologies: RadarTech[]; stats: { 
       
       // Check for duplicate IDs and append counter if needed
       let counter = 1;
-      let originalId = id;
+      const originalId = id;
       while (technologies.some(t => t.id === id)) {
         id = `${originalId}-${counter}`;
         counter++;

@@ -74,7 +74,7 @@ export async function GET() {
     // Try to read session state for real handoff data
     const sessionStatePath = path.join(process.cwd(), "..", "SESSION-STATE.md");
     
-    let handoffs: Handoff[] = [...SAMPLE_HANDOFFS];
+    const handoffs: Handoff[] = [...SAMPLE_HANDOFFS];
     
     try {
       const sessionState = await fs.readFile(sessionStatePath, "utf-8");

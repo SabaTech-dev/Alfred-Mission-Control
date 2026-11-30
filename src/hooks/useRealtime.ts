@@ -78,6 +78,10 @@ export function useRealtime(options: UseRealtimeOptions = {}): UseRealtimeReturn
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastHeartbeatRef = useRef<number>(Date.now());
 
+  // Stable primitive for dependency arrays: `channels` is an array literal
+  // by default, so joining it here (per render) keeps identities simple.
+  const channelsKey = channels.join(',');
+
   const disconnect = useCallback(() => {
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);
@@ -98,7 +102,7 @@ export function useRealtime(options: UseRealtimeOptions = {}): UseRealtimeReturn
   const connect = useCallback(() => {
     if (!enabled || eventSourceRef.current) return;
 
-    const channelsParam = channels.join(',');
+    const channelsParam = channelsKey;
     const eventSource = new EventSource(`/api/realtime?channels=${encodeURIComponent(channelsParam)}`);
     eventSourceRef.current = eventSource;
 
@@ -188,7 +192,7 @@ export function useRealtime(options: UseRealtimeOptions = {}): UseRealtimeReturn
         }
       }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [enabled, channels.join(','), onEvent, onConnect, onDisconnect, onError, state.isConnected]);
+    }, [enabled, channelsKey, onEvent, onConnect, onDisconnect, onError, state.isConnected]);
 
   const subscribe = useCallback(async (newChannels: ChannelName[]) => {
     if (!state.clientId) return;
