@@ -32,6 +32,8 @@ export async function GET() {
     const result = await withTimeout(
       execFileAsync(OPENCLAW_BIN, ["sessions", "--json", "--all-agents"], {
         timeout: SESSIONS_PROBE_TIMEOUT_MS,
+        // Upstream OOM hardening: a hung CLI must die, not linger as a zombie.
+        killSignal: "SIGKILL",
       }),
       SESSIONS_PROBE_TIMEOUT_MS,
       "openclaw-sessions",

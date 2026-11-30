@@ -8,6 +8,7 @@
 const DEFAULT_MAX_ATTEMPTS = 10;
 const DEFAULT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const DEFAULT_LOCKOUT_MS = 15 * 60 * 1000; // 15 minute lockout after max attempts
+const MAX_TRACKED_KEYS = 1000; // purge stale entries beyond this (OOM guard, ported from upstream)
 
 interface AttemptRecord {
   count: number;
@@ -68,10 +69,29 @@ export class RateLimiter {
     const record = this.attempts.get(key);
 
     if (!record || now - record.windowStart > this.windowMs) {
+      if (this.attempts.size > MAX_TRACKED_KEYS) {
+        this.purgeStale(now);
+      }
       this.attempts.set(key, { count: 1, windowStart: now });
     } else {
       record.count += 1;
       this.attempts.set(key, record);
+    }
+  }
+
+  /**
+   * Evict entries whose window and lockout have both expired.
+   * Ported from the upstream OOM fix: triggered when the map grows past
+   * MAX_TRACKED_KEYS so abandoned keys cannot grow it unboundedly.
+   * Active lockouts are preserved (security state must not be purged).
+   */
+  private purgeStale(now: number): void {
+    for (const [key, record] of this.attempts) {
+      const windowActive = now - record.windowStart <= this.windowMs;
+      const lockoutActive = record.lockedUntil !== undefined && now < record.lockedUntil;
+      if (!windowActive && !lockoutActive) {
+        this.attempts.delete(key);
+      }
     }
   }
 
