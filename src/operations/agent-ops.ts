@@ -26,6 +26,14 @@ import { join } from "path";
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/home/joker/.openclaw";
 const HOME_DIR = process.env.HOME || "/root";
 
+// Per-request tracing logs (agent lists, per-agent freshness) are noisy in
+// production at dashboard-polling frequency. Opt in with AMC_AGENT_OPS_DEBUG=true.
+function debugLog(...args: unknown[]): void {
+  if (process.env.AMC_AGENT_OPS_DEBUG === "true") {
+    console.log(...args);
+  }
+}
+
 // ----------------------------------------------------------------------------
 // Cached, non-blocking CLI enrichment.
 //
@@ -258,7 +266,7 @@ const cachedSessionFreshness = createAsyncCache<Map<string, SessionFreshness>>({
 
 function classifyAgentStatus(lastActivity: string | undefined, activeSessions: number): AgentStatusValue {
   if (activeSessions > 0) {
-    console.log(`[agent-ops] ${lastActivity ? 'agent' : 'unknown'}: working (activeSessions=${activeSessions})`);
+    debugLog(`[agent-ops] ${lastActivity ? 'agent' : 'unknown'}: working (activeSessions=${activeSessions})`);
     return AGENT_STATUS.working;
   }
 
@@ -266,7 +274,7 @@ function classifyAgentStatus(lastActivity: string | undefined, activeSessions: n
     const lastActivityTime = new Date(lastActivity).getTime();
     if (!Number.isNaN(lastActivityTime)) {
       const ageMs = Date.now() - lastActivityTime;
-      console.log(`[agent-ops] ${lastActivity}: age=${ageMs}ms, onlineWindow=${ONLINE_WINDOW_MS}ms`);
+      debugLog(`[agent-ops] ${lastActivity}: age=${ageMs}ms, onlineWindow=${ONLINE_WINDOW_MS}ms`);
       if (ageMs < ONLINE_WINDOW_MS) {
         return AGENT_STATUS.online;
       }
@@ -276,7 +284,7 @@ function classifyAgentStatus(lastActivity: string | undefined, activeSessions: n
     }
   }
 
-  console.log(`[agent-ops] agent: offline (no activity)`);
+  debugLog(`[agent-ops] agent: offline (no activity)`);
   return AGENT_STATUS.offline;
 }
 
@@ -672,10 +680,10 @@ export async function getAgentStatusList(): Promise<OperationResult<AgentStatusE
     const recentActivities = activitiesResult.activities;
     const sessionFreshnessByAgent = await cachedSessionFreshness.get() ?? new Map<string, SessionFreshness>();
 
-    console.log(`[agent-ops] getAgentStatusList: ${allAgents.length} agents loaded, ${recentActivities.length} activities found`);
-    console.log(`[agent-ops] Agent IDs from config:`, allAgents.map(a => a.id));
+    debugLog(`[agent-ops] getAgentStatusList: ${allAgents.length} agents loaded, ${recentActivities.length} activities found`);
+    debugLog(`[agent-ops] Agent IDs from config:`, allAgents.map(a => a.id));
     if (recentActivities.length > 0) {
-      console.log(`[agent-ops] Recent activity agents:`, [...new Set(recentActivities.map(a => a.agent))].filter(Boolean));
+      debugLog(`[agent-ops] Recent activity agents:`, [...new Set(recentActivities.map(a => a.agent))].filter(Boolean));
     }
 
     const statuses = allAgents.map((agent) => {
@@ -692,7 +700,7 @@ export async function getAgentStatusList(): Promise<OperationResult<AgentStatusE
         ? (new Date(activityTimestamp).getTime() > new Date(sessionTimestamp).getTime() ? activityTimestamp : sessionTimestamp)
         : activityTimestamp || sessionTimestamp;
 
-      console.log(`[agent-ops] ${agent.id}: ${agentActivities.length} activities, lastActivity=${lastActivity}, activeSessions=${activeSessions}`);
+      debugLog(`[agent-ops] ${agent.id}: ${agentActivities.length} activities, lastActivity=${lastActivity}, activeSessions=${activeSessions}`);
 
       const statusOverride = getPersistedStatusOverride(agent.id);
       const status = statusOverride?.status || classifyAgentStatus(lastActivity, activeSessions);
@@ -706,7 +714,7 @@ export async function getAgentStatusList(): Promise<OperationResult<AgentStatusE
       };
     });
 
-    console.log(`[agent-ops] Final statuses:`, statuses.map(s => `${s.id}:${s.status}`).join(', '));
+    debugLog(`[agent-ops] Final statuses:`, statuses.map(s => `${s.id}:${s.status}`).join(', '));
 
     return { success: true, data: statuses };
   } catch (error) {
