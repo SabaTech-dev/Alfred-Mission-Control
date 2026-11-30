@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Save, ArrowRight, Edit3, Trash2 } from "lucide-react";
+import { X, Save,  } from "lucide-react";
 import { PipelineStage, type Opportunity } from "@/lib/pipeline-types";
 import { PIPELINE_STAGES, STAGE_LABELS } from "@/lib/pipeline-types";
 

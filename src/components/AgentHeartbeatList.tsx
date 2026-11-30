@@ -7,7 +7,6 @@ import {
   Save,
   Loader2,
   Settings,
-  User,
 } from "lucide-react";
 
 import type { AgentHeartbeat } from "@/hooks/useHeartbeat";

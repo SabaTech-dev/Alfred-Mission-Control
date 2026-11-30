@@ -29,13 +29,6 @@ export interface TaskTemplate {
 // Stage ↔ Kanban status mapping
 // ---------------------------------------------------------------------------
 
-/** Map pipeline stages to the default Kanban task status for new tasks */
-const STAGE_DEFAULT_STATUS: Partial<Record<PipelineStage, KanbanTask["status"]>> = {
-  proposal: "todo",
-  negotiation: "in_progress",
-  won: "backlog",
-};
-
 /** Map pipeline stages to Kanban task status when stage changes forward */
 const STAGE_STATUS_MAP: Record<PipelineStage, KanbanTask["status"]> = {
   lead: "backlog",

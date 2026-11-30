@@ -1,6 +1,5 @@
 "use client";
 
-import { type AgentState, type AgentStatus } from "./agentsConfig";
 
 /**
  * Office3D Controls Overlay — orbit/FPS mode toggle and control hints.

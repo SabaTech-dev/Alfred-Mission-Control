@@ -5,7 +5,7 @@
  * while making these values reusable across the hook and sub-components.
  */
 
-import type { KanbanColumn, KanbanTask, KanbanLabel, TaskComment } from "@/lib/kanban-db";
+import type { KanbanColumn, KanbanTask,  TaskComment } from "@/lib/kanban-db";
 
 // ---------------------------------------------------------------------------
 // Label colour palette

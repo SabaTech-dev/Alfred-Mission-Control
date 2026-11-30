@@ -2,7 +2,7 @@
 
 import { getModelDisplayName } from "@/lib/model-utils";
 import { useState, useRef, useEffect } from "react";
-import { DEPARTMENTS, type DepartmentId, groupAgentsByDepartment } from "@/lib/agent-auto-config";
+import {  type DepartmentId, groupAgentsByDepartment } from "@/lib/agent-auto-config";
 import { type Agent, DepartmentCard } from "@/components/OrgTreeNode";
 
 const DEPARTMENT_ORDER: DepartmentId[] = [

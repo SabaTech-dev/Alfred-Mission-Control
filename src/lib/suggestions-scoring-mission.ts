@@ -50,7 +50,9 @@ export function loadMissionStats(): MissionStats {
   };
 
   try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- intentional lazy load: node:sqlite compat layer must not load at module import
     const fs = require("fs");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- intentional lazy load: node:sqlite compat layer must not load at module import
     const path = require("path");
     const missionPath = path.join(process.cwd(), "data", "mission.json");
 
@@ -77,6 +79,7 @@ export function loadMissionStats(): MissionStats {
     try {
       const kanbanDbPath = path.join(process.cwd(), "data", "kanban.db");
       if (fs.existsSync(kanbanDbPath)) {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- intentional lazy load: node:sqlite compat layer must not load at module import
         const mod = require("@/lib/sqlite-wrapper");
         const SqliteDb = mod.Database || mod.default || mod;
         const db = new SqliteDb(kanbanDbPath, { readonly: true });

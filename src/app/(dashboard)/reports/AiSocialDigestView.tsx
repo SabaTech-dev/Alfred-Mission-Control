@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Brain, Search, Filter, Calendar, Download, RefreshCw,
-  Loader2, ChevronDown, Hash, ExternalLink, Newspaper,
+  Loader2,  Hash,  Newspaper,
   MessageSquare, Play, TrendingUp, X
 } from "lucide-react";
 import { MarkdownPreview } from "@/components/MarkdownPreview";

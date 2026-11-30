@@ -11,7 +11,7 @@ import {
   type SourceType,
 } from "@/lib/pipeline-types";
 import * as PipelineTypes from "./PipelineTypes";
-import { PipelineFilters, OpportunityTypeBadge } from "./PipelineFilters";
+import { PipelineFilters } from "./PipelineFilters";
 import { PipelineKpiCards } from "./PipelineKpiCards";
 import { PipelineModal } from "./PipelineModal";
 import { PipelineListView } from "./PipelineListView";

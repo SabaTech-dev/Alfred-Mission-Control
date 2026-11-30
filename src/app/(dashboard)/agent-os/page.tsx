@@ -9,9 +9,7 @@ import {
   AlertTriangle,
   Loader2,
   Search,
-  Filter,
   ChevronRight,
-  Zap,
   Shield,
   Bug,
   Eye,
@@ -23,7 +21,6 @@ import {
   Cpu,
   Activity,
   Layers,
-  RefreshCw,
 } from "lucide-react";
 import { authFetch } from "@/lib/auth-fetch";
 import { ErrorBoundary } from "@/components/ErrorBoundary";

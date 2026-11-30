@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { Plus, Sparkles } from "lucide-react";
 import {
   JournalTimeline,
-  JournalEntryCard,
   JournalEditorModal,
   JournalFilters,
 } from "@/components/journal";

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import {
-  CalendarDays, Moon, Sun, ChevronRight, Search, Filter, Clock,
+  CalendarDays, Moon, Sun,  Search, Filter, Clock,
   AlertTriangle, CheckCircle2, ArrowRight, Loader2, X
 } from "lucide-react";
 import { MarkdownPreview } from "@/components/MarkdownPreview";

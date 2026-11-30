@@ -33,10 +33,7 @@ import {
   BookOpen,
   Briefcase,
   ShieldCheck,
-  ChevronDown,
-  ChevronRight,
   Monitor,
-  Cpu,
 } from "lucide-react";
 import { useAdminRole } from "@/hooks/useAdminRole";
 

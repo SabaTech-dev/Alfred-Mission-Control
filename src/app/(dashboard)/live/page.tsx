@@ -3,7 +3,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import {
   Activity,
-  Bot,
   Clock,
   Zap,
   MessageSquare,
@@ -13,7 +12,6 @@ import {
   WifiOff,
   BarChart3,
   RefreshCw,
-  ArrowRight,
 } from "lucide-react";
 import { LiveStatusIndicator } from "@/components/LiveStatusIndicator";
 import { authFetch } from "@/lib/auth-fetch";

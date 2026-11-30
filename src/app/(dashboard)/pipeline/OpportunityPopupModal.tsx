@@ -20,7 +20,7 @@ function sanitizeText(value: string | undefined): string {
   if (!value) return "";
   return DOMPurify.sanitize(value, { ALLOWED_TAGS: [] });
 }
-import { type Opportunity, type PipelineStage } from "@/lib/pipeline-types";
+import { type Opportunity } from "@/lib/pipeline-types";
 import { formatDate, formatCurrency } from "./PipelineTypes";
 
 interface OpportunityPopupModalProps {

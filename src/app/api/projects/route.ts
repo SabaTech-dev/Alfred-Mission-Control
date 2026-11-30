@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { listProjects, listTasks, getColumns, createProject, updateProject, deleteProject } from "@/lib/kanban-db";
+import { listProjects, listTasks, getColumns, createProject, } from "@/lib/kanban-db";
 
 export const dynamic = "force-dynamic";
 

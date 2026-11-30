@@ -2,12 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { moveTask, getTask } from "@/lib/kanban-db";
 import { emitKanbanTaskMoved } from "@/lib/runtime-events";
 import { requireAgentOrSessionAuth } from "@/lib/auth-helpers";
-import { 
-  getOpportunity, 
+import {
   updateOpportunity,
   listOpportunities 
 } from "@/lib/pipeline-db";
-import { 
+import {
   extractOpportunityCompany,
   calculateOpportunityProgress,
   findActiveOpportunitiesByCompany,

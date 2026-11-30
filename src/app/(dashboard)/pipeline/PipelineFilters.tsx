@@ -1,7 +1,7 @@
 "use client";
 
 import { Filter, X } from "lucide-react";
-import { PipelineStage, SourceType, SOURCE_TYPE_LABELS, SOURCE_TYPE_COLORS, PIPELINE_STAGES, STAGE_LABELS } from "@/lib/pipeline-types";
+import { PipelineStage, SourceType,  SOURCE_TYPE_COLORS, PIPELINE_STAGES, STAGE_LABELS } from "@/lib/pipeline-types";
 
 interface PipelineFiltersProps {
   filterStage: PipelineStage | "all";

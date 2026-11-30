@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext,  useMemo, useState, type ReactNode } from "react";
 
 import { useAutoVoice, type AutoVoiceMessage, type UseAutoVoiceResult } from "@/hooks/useAutoVoice";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookMarked, ChevronRight, ChevronDown } from "lucide-react";
+import {  ChevronRight, ChevronDown } from "lucide-react";
 import { TreeFileNode } from "./types";
 import { isModifiedToday } from "./utils";
 

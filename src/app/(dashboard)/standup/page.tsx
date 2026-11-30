@@ -7,7 +7,6 @@ import {
   Clock,
   AlertTriangle,
   CheckCircle,
-  XCircle,
   Bot,
   Loader2,
   RefreshCw,

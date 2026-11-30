@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SOURCE_LABELS, RESEARCH_PHASES, type ResearchItem } from "./PipelineTypes";
+import {  RESEARCH_PHASES, type ResearchItem } from "./PipelineTypes";
 import { ResearchItemCard } from "./ResearchItemCard";
 
 interface ResearchPipelineProps {

@@ -1,7 +1,7 @@
 /**
  * Wiki file tree component
  */
-import { ChevronRight, ChevronDown, AlertCircle } from "lucide-react";
+import { ChevronRight, ChevronDown } from "lucide-react";
 import type { TreeFileNode } from "../utils/wikiUtils";
 import { isModifiedToday } from "../utils/wikiUtils";
 

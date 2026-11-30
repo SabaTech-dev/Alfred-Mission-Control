@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 const WORKSPACE = path.resolve(OPENCLAW_WORKSPACE);
 // Reports are stored in workspace/reports/central/active/, not in memory/
 const REPORTS_DIR = path.join(WORKSPACE, "reports", "central", "active");
-const MEMORY_DIR = "memory"; // legacy, kept for backward compatibility if needed
 
 /**
  * Validates that a resolved path is within the workspace root.

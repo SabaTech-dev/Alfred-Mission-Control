@@ -1,6 +1,6 @@
 "use client";
 
-import { BookMarked, Search, RefreshCw, GitFork, FileText, Share2 } from "lucide-react";
+import { BookMarked, Search,  GitFork, FileText, Share2 } from "lucide-react";
 import { formatDate } from "./utils";
 import type { SyncStatus, WikiStats, SearchResult } from "./types";
 

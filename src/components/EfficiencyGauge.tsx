@@ -15,7 +15,6 @@ import {
 import { useI18n } from "@/i18n/provider";
 import {
   type EfficiencyData,
-  getScoreColor,
   GaugeArc,
   TrendIndicator,
   ScoreComponentBar,

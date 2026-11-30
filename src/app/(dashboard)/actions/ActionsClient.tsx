@@ -3,8 +3,8 @@
 import { useState, useCallback } from "react";
 import {
   Zap, Play, RefreshCw, Loader2, CheckCircle2, XCircle,
-  GitBranch, Trash2, BarChart3, Heart, ShieldCheck, Terminal,
-  Clock, AlertTriangle
+  GitBranch, Trash2, BarChart3, Heart, ShieldCheck, 
+   AlertTriangle
 } from "lucide-react";
 import { useToast } from "@/components/Toast";
 import { useI18n } from "@/i18n/provider";

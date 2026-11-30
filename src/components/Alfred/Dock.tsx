@@ -6,13 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/provider";
 import {
   Home,
-  FolderOpen,
   Brain,
   DollarSign,
   Settings,
   LogOut,
   Users,
-  SquareTerminal,
   Server,
   LayoutGrid,
   Box,
@@ -27,18 +25,14 @@ import {
   Wrench,
   Gauge,
   Bell,
-  ArrowLeftRight,
   Bot,
   Radio,
   GitBranch,
-  FolderKanban,
   CalendarDays,
   Clock,
   BookOpen,
   FileText,
-  Bug,
   Monitor,
-  Cpu,
 } from "lucide-react";
 
 interface DockItem {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback,  useMemo, useState } from "react";
 import { Code, FolderOpen, FileText, GitPullRequest, Copy, Check } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { computeUnifiedDiff, type DiffLine } from "@/lib/code-diff";

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Cpu, HardDrive, Activity, Shield, Wifi, WifiOff } from "lucide-react";
+import { Cpu, HardDrive, Activity,  Wifi, WifiOff } from "lucide-react";
 import { authFetch } from "@/lib/auth-fetch";
 
 export { Dock } from "./Dock";

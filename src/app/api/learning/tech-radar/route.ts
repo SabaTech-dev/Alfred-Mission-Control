@@ -72,7 +72,6 @@ function parseTechRadar(content: string): { technologies: RadarTech[]; stats: { 
   const sectionStarts: { index: number; quadrant: RadarTech["quadrant"] }[] = [];
 
   while ((match = sectionRegex.exec(content)) !== null) {
-    const emoji = match[1];
     const quadrantName = match[2]; // Adoptado|Evaluar|Vigilar|Descartado
     const keyword = quadrantName.toLowerCase().trim();
     const quadrant = QUADRANT_MAP[keyword];
@@ -112,7 +111,7 @@ function parseTechRadar(content: string): { technologies: RadarTech[]; stats: { 
     const licenseIdx = header.findIndex(h => h.includes("licencia") || h.includes("license"));
     const purposeIdx = header.findIndex(h => h.includes("propósito") || h.includes("purpose") || h.includes("razón") || h.includes("reason"));
     const noteIdx = header.findIndex(h => h.includes("nota") || h.includes("note") || h.includes("estado") || h.includes("status") || h.includes("razón") || h.includes("reason") || h.includes("¿por qué"));
-    const dateIdx = header.findIndex(h => h.includes("fecha") || h.includes("date"));
+    const _dateIdx = header.findIndex(h => h.includes("fecha") || h.includes("date"));
     
     // Additional validation: skip tables that look like investigation results
     if (header.some(h => h.includes("tema") || h.includes("reporte") || h.includes("resultado"))) continue;

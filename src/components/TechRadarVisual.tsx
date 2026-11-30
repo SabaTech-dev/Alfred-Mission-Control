@@ -48,8 +48,6 @@ const CATEGORY_COLORS: Record<string, string> = {
   platform: "#ec4899",
 };
 
-const RING_LABELS = ["", "Inner", "Mid-Inner", "Mid-Outer", "Outer"];
-
 export default function TechRadarVisual({ data, loading, onRefresh }: Props) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<RadarTech | null>(null);

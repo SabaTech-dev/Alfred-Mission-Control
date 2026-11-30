@@ -2,7 +2,6 @@
 
 import { ArrowRight, Edit3, Trash2 } from "lucide-react";
 import {
-  STAGE_COLORS,
   type PipelineStage,
   type Opportunity,
 } from "@/lib/pipeline-types";

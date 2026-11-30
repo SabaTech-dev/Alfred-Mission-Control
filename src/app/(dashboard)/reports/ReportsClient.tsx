@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
-  FileBarChart, FileText, RefreshCw, Clock, HardDrive, Download, Share2, Plus,
+  FileBarChart, FileText, RefreshCw, Clock, HardDrive, Download,  
   Loader2, Search, Filter, FolderOpen, Folder, Calendar, CalendarDays, Newspaper
 } from "lucide-react";
 import { MarkdownPreview } from "@/components/MarkdownPreview";

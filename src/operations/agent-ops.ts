@@ -306,7 +306,7 @@ function discoverExternalAgents(existingIds: Set<string>): AgentInfo[] {
   if (!existingIds.has("opencode") && existsSync(opencodeConfigPath)) {
     try {
       const config = JSON.parse(readFileSync(opencodeConfigPath, "utf-8"));
-      const opencodeDefaults = getAgentDefaults("opencode");
+      const _opencodeDefaults = getAgentDefaults("opencode");
       const allowAgents = ["alfred-coder", "code-security", "code-qa-tester"];
       const allowAgentsDetails = allowAgents.map((subId) => {
         const subDefaults = getAgentDefaults(subId, subId);
