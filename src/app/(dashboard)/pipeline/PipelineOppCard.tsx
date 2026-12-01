@@ -25,7 +25,7 @@ export function OppCard({
   onStageChange,
   onEdit,
   onDelete,
-  onClick,
+  onClick: _onClick,
   activeStages,
   kanbanTasks,
   loadingTasks,

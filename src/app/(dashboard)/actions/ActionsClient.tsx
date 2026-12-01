@@ -89,7 +89,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export default function ActionsClient() {
   const { t } = useI18n();
-  const { showSuccess, showError, showInfo } = useToast();
+  const { showSuccess, showError } = useToast();
   const [running, setRunning] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, ActionResult>>({});
   const [confirmAction, setConfirmAction] = useState<ActionDef | null>(null);

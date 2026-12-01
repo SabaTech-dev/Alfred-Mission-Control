@@ -41,8 +41,10 @@ const eslintConfig = [
       //   node:sqlite compat layer in suggestions-*).
       // ------------------------------------------------------------------
       "@typescript-eslint/no-explicit-any": "warn",
-      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
-      "@typescript-eslint/no-require-imports": "warn",
+      // Tightened to error on 2026-12-01 after wave 3 took both families to
+      // zero findings: new unused vars / require() imports now fail the gate.
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      "@typescript-eslint/no-require-imports": "error",
       "react-hooks/set-state-in-effect": "warn",
       "react-hooks/immutability": "warn",
       "react-hooks/refs": "warn",

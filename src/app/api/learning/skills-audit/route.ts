@@ -112,7 +112,7 @@ function parseSkillsCheck(output: string): Omit<SkillsAudit, "timestamp"> {
 function parseSkillsList(output: string, existingSkills: SkillEntry[]): SkillEntry[] {
   const skillsMap = new Map(existingSkills.map(s => [s.name, s]));
   const lines = output.split("\n");
-  let currentSkill: {
+  let _currentSkill: {
     status: string;
     emoji: string;
     name: string;
@@ -131,7 +131,7 @@ function parseSkillsList(output: string, existingSkills: SkillEntry[]): SkillEnt
       const desc = rowMatch[4].trim();
       const source = rowMatch[5].trim();
 
-      currentSkill = { status, emoji, name, description: desc, source };
+      _currentSkill = { status, emoji, name, description: desc, source };
 
       if (status === "disabled") {
         const existing = skillsMap.get(name);

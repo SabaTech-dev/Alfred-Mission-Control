@@ -107,7 +107,7 @@ function TokenBar({ tokensIn, tokensOut }: { tokensIn: number; tokensOut: number
 }
 
 /** Session card with animated border */
-function SessionCard({ session, index }: { session: Session; index: number }) {
+function SessionCard({ session, index: _index }: { session: Session; index: number }) {
   const config = STATUS_CONFIG[session.status] || STATUS_CONFIG.idle;
   const StatusIcon = config.icon;
   const emoji = AGENT_EMOJIS[session.agent.toLowerCase()] || AGENT_EMOJIS.unknown;

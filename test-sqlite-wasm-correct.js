@@ -4,6 +4,7 @@ console.log('Testing node-sqlite3-wasm with correct API...');
 
 try {
   // Import with destructuring as per documentation
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- wasm test script loads node-sqlite3-wasm lazily in CJS
   const { Database } = require("node-sqlite3-wasm");
 
   console.log('✅ node-sqlite3-wasm imported successfully');

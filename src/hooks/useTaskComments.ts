@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/provider";
 import type { TaskComment } from "@/lib/kanban-db";
 import {
   COMMENT_TEMPLATE_KEYS,
-  type StructuredCommentType,
+
   type CommentFormState,
 } from "@/lib/kanban-modal-types";
 
@@ -102,16 +102,6 @@ export function useTaskComments(
   // Template application
   // ---------------------------------------------------------------------------
 
-  function applyTemplate(template: StructuredCommentType) {
-    setFormState({
-      commentType: template,
-      commentContent: t(`kanban.comments.templates.${template}.content`),
-      commentEvidence: t(`kanban.comments.templates.${template}.evidence`),
-      commentNextAction: t(`kanban.comments.templates.${template}.nextAction`),
-      activeTemplate: template,
-    });
-    setSubmitError(null);
-  }
 
   // ---------------------------------------------------------------------------
   // Post comment

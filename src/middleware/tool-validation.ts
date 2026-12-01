@@ -2,7 +2,7 @@
  * Middleware to prevent "blank tool name" errors
  * Validates tool names before execution
  */
-export function validateToolCall(toolName: string, args: any): { valid: boolean; error?: string } {
+export function validateToolCall(toolName: string, _args: any): { valid: boolean; error?: string } {
   // Check for blank or null tool names
   if (!toolName || typeof toolName !== 'string' || toolName.trim() === '') {
     return { 

@@ -21,7 +21,7 @@ export default function SkillsClient(props?: { initialData?: { skills: import(".
     loadingDetail,
     togglingSkill,
     showClawHub,
-    updates,
+    updates: _updates,
     skillToDisable,
     showUpdateAllConfirm,
     isUpdatingAll,

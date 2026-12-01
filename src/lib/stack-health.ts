@@ -98,20 +98,6 @@ function parseDockerContainers(): DockerContainer[] {
     });
 }
 
-function firstNonEmptyLine(...values: string[]): string | null {
-  for (const value of values) {
-    const line = value
-      .split("\n")
-      .map((entry) => entry.trim())
-      .find(Boolean);
-
-    if (line) {
-      return line;
-    }
-  }
-
-  return null;
-}
 
 async function checkTcpService(name: string, port: number): Promise<StackServiceCheck> {
   const result = await canConnectTcpAny(port, 1000);

@@ -109,7 +109,7 @@ interface TrendIndicatorProps {
   stableLabel: string;
 }
 
-export function TrendIndicator({ trend, trendPercent, vsPreviousLabel, stableLabel }: TrendIndicatorProps) {
+export function TrendIndicator({ trend, trendPercent: _trendPercent, vsPreviousLabel, stableLabel }: TrendIndicatorProps) {
   return (
     <div className="flex items-center gap-2 mt-4">
       {trend === "up" && (

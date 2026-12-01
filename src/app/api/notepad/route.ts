@@ -34,7 +34,7 @@ export async function GET() {
       new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
     return NextResponse.json(sorted);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to read notes' }, { status: 500 });
   }
 }
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
     notes.push(note);
     await writeNotes(notes);
     return NextResponse.json(note);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to create note' }, { status: 500 });
   }
 }
@@ -79,7 +79,7 @@ export async function PUT(request: NextRequest) {
 
     await writeNotes(notes);
     return NextResponse.json(notes[index]);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to update note' }, { status: 500 });
   }
 }
@@ -97,7 +97,7 @@ export async function DELETE(request: NextRequest) {
     const filtered = notes.filter(n => n.id !== id);
     await writeNotes(filtered);
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to delete note' }, { status: 500 });
   }
 }

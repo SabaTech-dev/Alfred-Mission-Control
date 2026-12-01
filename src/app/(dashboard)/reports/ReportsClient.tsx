@@ -81,7 +81,7 @@ export default function ReportsClient() {
   const [showFilters, setShowFilters] = useState(false);
   const contentControllerRef = useRef<AbortController | null>(null);
   const { t } = useI18n();
-  const { showError, showSuccess } = useToast();
+  const { showError } = useToast();
 
   const loadReports = useCallback(async () => {
     try {

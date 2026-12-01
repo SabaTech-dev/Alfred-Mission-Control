@@ -344,7 +344,6 @@ export function clearAllPipelineDataForTesting(): void {
 }
 
 export function getPipelineKPIs(): PipelineKPIs {
-  const db = getDb();
   const opps = listOpportunities();
 
   const byStage = {} as PipelineKPIs["by_stage"];

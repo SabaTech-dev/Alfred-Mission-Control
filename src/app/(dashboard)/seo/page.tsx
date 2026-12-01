@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Search, TrendingUp, FileText, Globe, Loader2 } from "lucide-react";
-import { useI18n } from "@/i18n/provider";
 
 type Tab = "keywords" | "analyze" | "content";
 
@@ -35,7 +34,6 @@ interface ContentIdea {
 }
 
 export default function SeoPage() {
-  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("keywords");
 
   const tabs: { id: Tab; label: string; icon: typeof Search }[] = [

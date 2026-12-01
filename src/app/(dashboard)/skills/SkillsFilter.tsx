@@ -21,7 +21,7 @@ export function SkillsFilter({
   workspaceCount,
   systemCount,
   totalCount,
-  t,
+  t: _t,
 }: SkillsFilterProps) {
   return (
     <>

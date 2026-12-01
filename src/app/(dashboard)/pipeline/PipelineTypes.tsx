@@ -1,7 +1,6 @@
 "use client";
 
 import type { PipelineStage, Opportunity, PipelineKPIs } from "@/lib/pipeline-types";
-import { useMemo } from "react";
 
 type KanbanTaskStatus = "backlog" | "in_progress" | "review" | "done" | "blocked";
 

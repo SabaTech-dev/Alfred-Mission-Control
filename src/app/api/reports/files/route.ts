@@ -178,7 +178,7 @@ export async function GET(request: NextRequest) {
       );
     }
     // Remove contentSnippet from response to reduce payload
-    allReports = allReports.map(({ contentSnippet, ...rest }) => rest);
+    allReports = allReports.map(({ contentSnippet: _contentSnippet, ...rest }) => rest);
 
     // Sort by modified desc
     allReports.sort((a, b) => new Date(b.modified).getTime() - new Date(a.modified).getTime());

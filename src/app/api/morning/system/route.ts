@@ -34,7 +34,7 @@ export async function GET() {
       uptime,
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({
       cpu: { usage: 0, status: 'unknown' },
       memory: { usage: 'N/A', status: 'unknown' },

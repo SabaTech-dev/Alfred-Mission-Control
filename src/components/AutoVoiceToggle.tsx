@@ -1,7 +1,6 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
-import { useI18n } from "@/i18n/provider";
 
 interface AutoVoiceToggleProps {
   isEnabled: boolean;
@@ -10,7 +9,6 @@ interface AutoVoiceToggleProps {
 }
 
 export function AutoVoiceToggle({ isEnabled, isSpeaking, onToggle }: AutoVoiceToggleProps) {
-  const { t } = useI18n();
 
   const label = isEnabled ? "Disable auto-voice" : "Enable auto-voice";
 

@@ -25,7 +25,6 @@ import {
 import { authFetch } from "@/lib/auth-fetch";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PageHeader } from "@/components/PageHeader";
-import { useI18n } from "@/i18n/provider";
 
 // ============================================
 // Types
@@ -133,7 +132,6 @@ type TabType = "agents" | "pipeline" | "artifacts" | "memory";
 // ============================================
 
 export default function AgentOSPage() {
-  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<TabType>("agents");
 
   const tabs: { id: TabType; label: string; icon: typeof Monitor }[] = [
@@ -256,7 +254,7 @@ function AgentStatusPanel() {
   // Aggregate stats
   const online = agents.filter((a) => a.status === "online" || a.status === "working").length;
   const working = agents.filter((a) => a.status === "working").length;
-  const idle = agents.filter((a) => a.status === "idle").length;
+  const _idle = agents.filter((a) => a.status === "idle").length;
   const offline = agents.filter((a) => a.status === "offline").length;
 
   return (

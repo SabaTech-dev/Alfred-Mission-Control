@@ -1,4 +1,5 @@
-const { defineConfig, devices } = require('@playwright/test');
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- CJS require is the documented playwright config style for this .js config
+const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
   testDir: '.',

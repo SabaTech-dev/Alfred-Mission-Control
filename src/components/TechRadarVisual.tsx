@@ -55,7 +55,7 @@ export default function TechRadarVisual({ data, loading, onRefresh }: Props) {
   const [filterQuadrant, setFilterQuadrant] = useState<string>("all");
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [techPositions, setTechPositions] = useState<Map<string, { x: number; y: number }>>(new Map());
+  const [_techPositions, setTechPositions] = useState<Map<string, { x: number; y: number }>>(new Map());
 
   const filteredTech = useCallback(() => {
     if (!data) return [];

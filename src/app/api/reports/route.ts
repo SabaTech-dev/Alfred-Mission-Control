@@ -31,17 +31,7 @@ function safePathJoin(...segments: string[]): string {
   return joined;
 }
 
-const REPORT_PATTERNS = [
-  /^twitter-analysis-/,
-  /^instagram-analysis-/,
-  /^youtube-analysis-/,
-  /-analysis-/,
-  /-report-/,
-];
 
-function isReportFile(filename: string): boolean {
-  return REPORT_PATTERNS.some((p) => p.test(filename));
-}
 
 function extractTitle(content: string): string {
   const match = content.match(/^#\s+(.+)$/m);

@@ -8,7 +8,6 @@
 import { test, expect } from "@playwright/test";
 import { login } from "./auth";
 
-const AMC_URL = "http://localhost:3000";
 
 test.describe("Swarm Dashboard UI", () => {
 

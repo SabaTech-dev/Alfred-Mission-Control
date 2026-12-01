@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -17,7 +17,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
           console.log(`✅ Servidor detectado en ${BASE_URL}`);
           break;
         }
-      } catch (error) {
+      } catch {
         // Continuar al siguiente puerto
       }
     }
@@ -39,7 +39,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
           const data = JSON.parse(content);
           baselineTimes = data.metrics.apiResponseTime.endpoints;
         }
-      } catch (error) {
+      } catch {
         console.log('⚠️ No se pudieron cargar los tiempos de API del baseline');
       }
     });
@@ -156,7 +156,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
           const data = JSON.parse(content);
           lighthouseScores = data.categories;
         }
-      } catch (error) {
+      } catch {
         console.log('⚠️ No se pudieron cargar los scores de Lighthouse del baseline');
       }
     });
@@ -170,7 +170,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
           timeout: 10000
         });
         expect(result.toString()).toContain('lighthouse');
-      } catch (error) {
+      } catch {
         // Si Lighthouse no está disponible, marcar como pendiente
         expect(true).toBe(true); // Test pendiente hasta que Lighthouse esté instalado
       }
@@ -206,7 +206,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
 
   describe('Bundle Size Tests', () => {
     let buildStats: any = null;
-    let baselineData: any = null;
+    let _baselineData: any = null;
 
     beforeAll(async () => {
       // Cargar datos del baseline
@@ -214,7 +214,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
         const baselineFile = path.join(process.cwd(), 'performance-baseline-results', 'baseline-performance-2026-03-27T22-47-30-307Z.json');
         if (fs.existsSync(baselineFile)) {
           const content = fs.readFileSync(baselineFile, 'utf8');
-          baselineData = JSON.parse(content);
+          _baselineData = JSON.parse(content);
         }
         
         // Cargar stats de build si existen
@@ -224,7 +224,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
           const statsContent = fs.readFileSync(statsPath, 'utf8');
           buildStats = JSON.parse(statsContent);
         }
-      } catch (error) {
+      } catch {
         console.log('⚠️ No se pudieron cargar los datos de baseline o build stats');
       }
     });
@@ -283,7 +283,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
   });
 
   describe('Web Vitals Tests', () => {
-    let lighthouseData: any = null;
+    let _lighthouseData: any = null;
     let baselineMetrics: any = null;
 
     beforeAll(async () => {
@@ -293,7 +293,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
         if (fs.existsSync(lighthouseFile)) {
           const content = fs.readFileSync(lighthouseFile, 'utf8');
           const data = JSON.parse(content);
-          lighthouseData = data;
+          _lighthouseData = data;
           
           // Extraer métricas de web vitals
           baselineMetrics = {
@@ -325,7 +325,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
             }
           }
         }
-      } catch (error) {
+      } catch {
         console.log('⚠️ No se pudieron cargar las métricas de Web Vitals del baseline');
       }
     });

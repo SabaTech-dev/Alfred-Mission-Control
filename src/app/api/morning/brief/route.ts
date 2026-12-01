@@ -64,7 +64,7 @@ export async function GET() {
       notes,
       raw: content,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to read daily brief' }, { status: 500 });
   }
 }

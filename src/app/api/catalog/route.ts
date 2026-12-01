@@ -114,7 +114,7 @@ function deriveServiceStatus(
 // ─── KPIs calculation ──────────────────────────────────────────────
 function calculateKPIs(
   services: ServiceProduct[],
-  landingResults: LandingCheckResult[]
+  _landingResults: LandingCheckResult[]
 ): CatalogKPIs {
   const liveServices = services.filter((s) => s.status === "live");
 
@@ -155,7 +155,7 @@ function calculateKPIs(
 }
 
 // ─── GET handler ───────────────────────────────────────────────────
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   const config = loadConfig();
   const landingResults = await getLandingStatus(config.landings);
 

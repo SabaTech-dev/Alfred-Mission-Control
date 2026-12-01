@@ -13,7 +13,6 @@ import {
   Settings2,
   Search,
 } from "lucide-react";
-import { useI18n } from "@/i18n/provider";
 import { authFetch } from "@/lib/auth-fetch";
 
 interface Plugin {
@@ -36,7 +35,6 @@ const PLUGIN_TYPES: Record<string, { label: string; color: string }> = {
 };
 
 export default function PluginsPanel() {
-  const { t } = useI18n();
   const [plugins, setPlugins] = useState<Plugin[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +81,7 @@ export default function PluginsPanel() {
         const data = await res.json();
         setError(data.error || "Install failed");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to install plugin");
     }
   };
@@ -92,7 +90,7 @@ export default function PluginsPanel() {
     try {
       await authFetch(`/api/plugins/${id}/toggle`, { method: "POST" });
       await fetchPlugins();
-    } catch (err) {
+    } catch {
       setError("Failed to toggle plugin");
     }
   };
@@ -101,7 +99,7 @@ export default function PluginsPanel() {
     try {
       await authFetch(`/api/plugins?id=${id}`, { method: "DELETE" });
       await fetchPlugins();
-    } catch (err) {
+    } catch {
       setError("Failed to uninstall plugin");
     }
   };

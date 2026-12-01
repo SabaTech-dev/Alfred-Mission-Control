@@ -64,7 +64,7 @@ function metricColor(changeColor: MetricCardProps["changeColor"]): string {
 export function StatusBar() {
   const [now, setNow] = useState<Date | null>(null);
   const [systemData, setSystemData] = useState<SystemMonitorData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
 
   useEffect(() => {
     // Set date on client only to avoid hydration mismatch

@@ -48,10 +48,6 @@ function formatFriendlyDate(dateStr: string): string {
   });
 }
 
-function formatDateShort(dateStr: string): string {
-  const d = new Date(dateStr + "T00:00:00");
-  return d.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
-}
 
 export default function CierreDelDiaView() {
   const [reports, setReports] = useState<ReportEntry[]>([]);

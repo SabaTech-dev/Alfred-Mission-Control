@@ -203,7 +203,7 @@ export const webhooksStore = {
       });
 
       return success;
-    } catch (err) {
+    } catch {
       this.update(webhookId, {
         lastTriggered: new Date().toISOString(),
         lastStatus: 0,

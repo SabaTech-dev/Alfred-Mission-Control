@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getGeneratedReport } from "@/lib/report-generator";
-import DOMPurify from "dompurify";
 
 export const dynamic = "force-dynamic";
 

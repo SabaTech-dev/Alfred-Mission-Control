@@ -125,10 +125,6 @@ async function checkUserService(name: string): Promise<ServiceEntry> {
 /**
  * Docker container info
  */
-interface DockerContainer {
-  name: string;
-  status: string;
-}
 
 /**
  * Discover running Docker containers

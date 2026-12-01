@@ -34,10 +34,6 @@ interface Table {
   rows: Row[];
 }
 
-interface PragmaTableInfoRow {
-  name: string;
-  type?: string;
-}
 
 class MockStatement implements Prepared {
   constructor(
@@ -51,7 +47,7 @@ class MockStatement implements Prepared {
 
   run(...params: unknown[]) {
     const before = this.engine.lastMutationCount;
-    const rows = this.exec(params);
+    const _rows = this.exec(params);
     const changes = this.engine.lastMutationCount - before;
     return { changes, lastInsertRowid: this.engine.lastInsertRowid };
   }
@@ -61,7 +57,7 @@ class MockStatement implements Prepared {
     return rows[0];
   }
 
-  all(...params: unknown[]) {
+  all(..._params: unknown[]) {
     return this.exec([]);
   }
 }

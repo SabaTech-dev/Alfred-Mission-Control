@@ -7,7 +7,7 @@ import { Filter } from "lucide-react";
 
 export default function ActivityClient() {
   const [filter, setFilter] = useState<"all" | "success" | "error" | "pending">("all");
-  const [agent, setAgent] = useState("all");
+  const [agent] = useState("all");
 
   // Reload when filter changes
   const [reloadKey, setReloadKey] = useState(0);

@@ -8,11 +8,11 @@ export interface AgentSession {
   isMain: boolean;
 }
 
-export function listAgentSessions(agentId: string): AgentSession[] {
+export function listAgentSessions(_agentId: string): AgentSession[] {
   return [];
 }
 
-export function resolveCanonicalSession(agentId: string): AgentSession | null {
+export function resolveCanonicalSession(_agentId: string): AgentSession | null {
   return null;
 }
 

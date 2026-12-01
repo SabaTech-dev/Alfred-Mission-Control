@@ -68,7 +68,7 @@ function mapServiceType(
  * and only qualification should move to 'qualifying'.
  */
 function inferInitialStage(
-  source: OpportunitySource
+  _source: OpportunitySource
 ): CreateOpportunityInput["stage"] {
   // All reports start at 'lead' — need explicit outreach to advance
   return "lead";

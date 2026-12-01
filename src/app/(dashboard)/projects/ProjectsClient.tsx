@@ -5,7 +5,6 @@ import {
   FolderOpen, MoreVertical, Calendar, CheckCircle, Circle,
   Plus, Pencil, Trash2, X, Target,
 } from "lucide-react";
-import { useI18n } from "@/i18n/provider";
 import { authFetch } from "@/lib/auth-fetch";
 
 export interface ProjectWithStats {
@@ -40,7 +39,6 @@ const emptyForm: ProjectFormData = {
 };
 
 export default function ProjectsClient({ initialData }: { initialData?: ProjectsInitialData }) {
-  const { t } = useI18n();
   const [projects, setProjects] = useState<ProjectWithStats[]>(initialData?.projects ?? []);
   const [filter, setFilter] = useState<"all" | "active" | "completed" | "paused">("all");
   const [loading, setLoading] = useState(!initialData?.projects);

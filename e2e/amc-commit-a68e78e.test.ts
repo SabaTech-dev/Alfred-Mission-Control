@@ -14,7 +14,7 @@
  * 3. Document auth bug
  */
 
-import { test, expect, Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
 const AGENT_HEADERS = {
   "X-Agent-Id": "main",

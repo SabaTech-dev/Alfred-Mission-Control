@@ -121,7 +121,6 @@ export function Sidebar() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [adminExpanded, setAdminExpanded] = useState(true);
   const { isAdmin } = useAdminRole();
 
   const navGroups = isAdmin

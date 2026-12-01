@@ -1,10 +1,11 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- CJS require in Playwright spec (project style for .js specs)
 const { test, expect } = require('@playwright/test');
 
 const BASE_URL = 'http://localhost:3000';
 const ADMIN_PASSWORD = 'Alfred-2026-MC!';
 
 // Store auth cookie for reuse
-let authCookie = null;
+let _authCookie = null;
 
 test.describe('1. Login Flow', () => {
   test('should login and redirect to home', async ({ page }) => {
@@ -34,7 +35,7 @@ test.describe('1. Login Flow', () => {
     console.log(`[LOGIN] auth_token cookie found: ${authToken ? 'YES' : 'NO'}`);
 
     // Save cookie for other tests
-    authCookie = authToken;
+    _authCookie = authToken;
   });
 });
 
@@ -66,7 +67,7 @@ test.describe('2. Page Navigation', () => {
   for (const pagePath of pages) {
     test(`PAGE: ${pagePath} should load without 401/404`, async () => {
       const page = await browserContext.newPage();
-      const response = await page.goto(`${BASE_URL}${pagePath}`, { waitUntil: 'networkidle', timeout: 15000 }).catch(e => null);
+      const response = await page.goto(`${BASE_URL}${pagePath}`, { waitUntil: 'networkidle', timeout: 15000 }).catch(_e => null);
 
       if (response) {
         const status = response.status();

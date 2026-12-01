@@ -7,7 +7,7 @@
  * 3. OSINT Nexus can be optionally excluded
  * 4. Overall status is correctly computed
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 
 // We test the exported functions via module mocking
 // Since stack-health uses net and fetch internally, we mock at the module level

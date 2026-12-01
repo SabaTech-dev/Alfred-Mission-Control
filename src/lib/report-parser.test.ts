@@ -3,7 +3,6 @@ import {
   parseReportFilename,
   parseReport,
   getEstimatedValue,
-  type OpportunitySource,
 } from "./report-parser";
 
 describe("report-parser", () => {

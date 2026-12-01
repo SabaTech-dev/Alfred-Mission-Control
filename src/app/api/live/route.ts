@@ -131,7 +131,7 @@ export async function GET(request: Request) {
       filtered = enrichedSessions.filter(s => s.kind === type);
     }
     // Remove idleMs from output
-    const cleaned = filtered.map(({ idleMs, ...rest }) => rest);
+    const cleaned = filtered.map(({ idleMs: _idleMs, ...rest }) => rest);
 
     // Group stats
     const byKind: Record<string, number> = {};

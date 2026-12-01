@@ -216,7 +216,7 @@ export default function HandoffsPage() {
         />
 
         <div className="space-y-4">
-          {filteredHandoffs?.map((handoff, index) => {
+          {filteredHandoffs?.map((handoff, _index) => {
             const config = STATUS_CONFIG[handoff.status];
             const StatusIcon = config.icon;
             const fromEmoji = AGENT_EMOJIS[handoff.from.toLowerCase()] || "🤖";

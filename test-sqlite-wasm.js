@@ -4,6 +4,7 @@ console.log('Testing node-sqlite3-wasm...');
 
 try {
   // Try to import node-sqlite3-wasm
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- wasm test script loads node-sqlite3-wasm lazily in CJS
   const Database = require('node-sqlite3-wasm').default;
 
   console.log('✅ node-sqlite3-wasm imported successfully');
@@ -38,6 +39,7 @@ try {
   // Try with alternative import
   console.log('\nTrying alternative import method...');
   try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- wasm test script loads node-sqlite3-wasm lazily in CJS
     const Sqlite3 = require('node-sqlite3-wasm');
     console.log('✅ node-sqlite3-wasm imported (alternative method)');
     console.log('Exported keys:', Object.keys(Sqlite3));

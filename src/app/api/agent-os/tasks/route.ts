@@ -7,7 +7,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import fsSync from "fs";
 import path from "path";
-import { execSync } from "child_process";
 import Database from "@/lib/sqlite-wrapper";
 
 export const dynamic = "force-dynamic";
@@ -188,25 +187,6 @@ function getKanbanTasks(): PipelineTask[] {
   }
 }
 
-function getTasksFromWorkspaces(workspaceDirs: Array<{ path: string; agent: string }>): PipelineTask[] {
-  const allTasks: PipelineTask[] = [];
-
-  for (const ws of workspaceDirs) {
-    try {
-      // Read AGENTS.md or AGENT_TASKS for task lists
-      const agentsMd = path.join(ws.path, "AGENTS.md");
-      if (!require("fs").existsSync(agentsMd)) continue;
-
-      const content = require("fs").readFileSync(agentsMd, "utf-8");
-      const tasks = parseTasksFromMarkdown(content, ws.agent);
-      allTasks.push(...tasks);
-    } catch {
-      // Skip if can't read
-    }
-  }
-
-  return allTasks;
-}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
