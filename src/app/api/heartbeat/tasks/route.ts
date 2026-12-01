@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listTasks } from "@/lib/kanban-db";
 import { resolveDependencies, type ResolvedTask } from "@/lib/dependency-resolver";
+import type { KanbanTask } from "@/lib/kanban/kanban-types";
 import { requireAgentAuth } from "@/lib/agent-auth";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +63,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch tasks across all relevant statuses
-    let allTasks: any[] = [];
+    let allTasks: KanbanTask[] = [];
     for (const status of statuses) {
       const tasks = listTasks({
         assignee: agentName as string,
@@ -88,8 +89,8 @@ export async function GET(request: NextRequest) {
       const sa = statusOrder[a.status] ?? 9;
       const sb = statusOrder[b.status] ?? 9;
       if (sa !== sb) return sa - sb;
-      const pa = priorityOrder[(a as any).priority] ?? 9;
-      const pb = priorityOrder[(b as any).priority] ?? 9;
+      const pa = priorityOrder[a.priority] ?? 9;
+      const pb = priorityOrder[b.priority] ?? 9;
       if (pa !== pb) return pa - pb;
       return 0;
     });
@@ -99,7 +100,7 @@ export async function GET(request: NextRequest) {
       id: task.id,
       title: task.title,
       description: task.description,
-      priority: (task as any).priority,
+      priority: task.priority,
       status: task.status,
       isExecutable: task.isExecutable,
       blockedReason: task.blockedReason,

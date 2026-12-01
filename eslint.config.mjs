@@ -29,18 +29,16 @@ const eslintConfig = [
       "no-console": "off",
 
       // ------------------------------------------------------------------
-      // Adoption baseline (2026-11-30): first lint pass ever on this
-      // codebase. These are downgraded to warnings so `npm run lint` is a
-      // green gate today; tighten to "error" incrementally as the findings
-      // are burned down.
-      //   no-explicit-any (96), react-hooks/set-state-in-effect (74),
-      //   react-hooks/immutability+refs+purity (~21 legacy client patterns),
-      //   no-unused-vars (81 — wave 2 removed the dead imports/consts; the
-      //   rest are exported symbols and forbidden-zone files),
-      //   no-require-imports (intentional lazy `require()` for the
-      //   node:sqlite compat layer in suggestions-*).
+      // Adoption baseline (2026-11-30) → tightened in waves (2026-11-30 /
+      // 2026-12-01): the mechanical families reached zero findings and are
+      // now ERROR gates; the semantic families (no-explicit-any typed in
+      // wave 4, react-hooks compiler diagnostics) remain documented
+      // warnings pending dedicated refactors.
       // ------------------------------------------------------------------
-      "@typescript-eslint/no-explicit-any": "warn",
+      // Tightened to error on 2026-12-01 after waves 3-4 typed the backlog
+      // (96 explicit anys -> 1 ambient in src/types/r3f-jsx.d.ts, exempted
+      // in the block below): new explicit anys now fail the gate.
+      "@typescript-eslint/no-explicit-any": "error",
       // Tightened to error on 2026-12-01 after wave 3 took both families to
       // zero findings: new unused vars / require() imports now fail the gate.
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
@@ -54,6 +52,15 @@ const eslintConfig = [
       // memoization (useAgentInspect) — structural to fix safely; revisit
       // when the hook is refactored.
       "react-hooks/preserve-manual-memoization": "warn",
+    },
+  },
+  {
+    // Ambient .d.ts shims (r3f-jsx) legitimately use any in type
+    // declarations — exempt from the no-explicit-any error gate. This block
+    // must stay LAST: flat config entries override earlier ones.
+    files: ["src/types/**/*.d.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
     },
   },
 ];

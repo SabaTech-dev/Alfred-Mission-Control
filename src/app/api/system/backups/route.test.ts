@@ -43,7 +43,7 @@ describe("Backup System API", () => {
   });
 
   it("GET /api/system/backups should return 200 with empty list", async () => {
-    const response = await expectResponse(GET(mockRequest as any));
+    const response = await expectResponse(GET(mockRequest as Parameters<typeof GET>[0]));
     expect(response.status).toBe(200);
     const data = await response.json();
     expect(data.backups).toBeDefined();
@@ -52,7 +52,7 @@ describe("Backup System API", () => {
   });
 
   it("POST /api/system/backups should create backup with status completed", async () => {
-    const response = await expectResponse(POST(mockRequest as any));
+    const response = await expectResponse(POST(mockRequest as Parameters<typeof POST>[0]));
     expect(response.status).toBe(201);
     const data = await response.json();
     expect(data.id).toBeDefined();
@@ -63,15 +63,15 @@ describe("Backup System API", () => {
   });
 
   it("GET after POST should show the created backup", async () => {
-    await POST(mockRequest as any);
-    const response = await expectResponse(GET(mockRequest as any));
+    await POST(mockRequest as Parameters<typeof POST>[0]);
+    const response = await expectResponse(GET(mockRequest as Parameters<typeof GET>[0]));
     const data = await response.json();
     expect(data.total).toBeGreaterThanOrEqual(1);
     expect(data.backups[0].status).toBe("completed");
   });
 
   it("DELETE should remove backup by id", async () => {
-    const createResp = await expectResponse(POST(mockRequest as any));
+    const createResp = await expectResponse(POST(mockRequest as Parameters<typeof POST>[0]));
     const { id } = await createResp.json();
 
     const request = new NextRequest(`http://localhost/api/system/backups?id=${id}`);
@@ -82,7 +82,7 @@ describe("Backup System API", () => {
     expect(delData.deleted).toBe(id);
 
     // Verify it's gone from list
-    const listResp = await expectResponse(GET(mockRequest as any));
+    const listResp = await expectResponse(GET(mockRequest as Parameters<typeof GET>[0]));
     const listData = await listResp.json();
     const found = listData.backups.find((b: { id: string }) => b.id === id);
     expect(found).toBeUndefined();
@@ -101,17 +101,17 @@ describe("Backup System API", () => {
   });
 
   it("should handle multiple backups", async () => {
-    await POST(mockRequest as any);
-    await POST(mockRequest as any);
-    await POST(mockRequest as any);
+    await POST(mockRequest as Parameters<typeof POST>[0]);
+    await POST(mockRequest as Parameters<typeof POST>[0]);
+    await POST(mockRequest as Parameters<typeof POST>[0]);
 
-    const response = await expectResponse(GET(mockRequest as any));
+    const response = await expectResponse(GET(mockRequest as Parameters<typeof GET>[0]));
     const data = await response.json();
     expect(data.total).toBeGreaterThanOrEqual(3);
   });
 
   it("POST backup should have valid UUID id", async () => {
-    const response = await expectResponse(POST(mockRequest as any));
+    const response = await expectResponse(POST(mockRequest as Parameters<typeof POST>[0]));
     const data = await response.json();
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
     expect(data.id).toMatch(uuidRegex);

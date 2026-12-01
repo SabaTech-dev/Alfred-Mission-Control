@@ -38,7 +38,7 @@ export function useWikiTree(): UseWikiTreeResult {
         }
 
         const totalNotes = meta.length;
-        const modifiedToday = meta.filter((m: any) => isModifiedToday(m.modified)).length;
+        const modifiedToday = meta.filter((m: { modified: string }) => isModifiedToday(m.modified)).length;
         setStats({ totalNotes, lastSync: null, modifiedToday, topLinked: [] });
 
         setFiles(processTreeWithModified(data as FileNode[], allNotes));

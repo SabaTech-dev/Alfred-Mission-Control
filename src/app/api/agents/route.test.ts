@@ -38,7 +38,7 @@ async function callGet() {
 
 async function callPost(body: unknown) {
   const route = await import("./route");
-  return route.POST(makeRequest(body) as any);
+  return route.POST(makeRequest(body) as Parameters<typeof route.POST>[0]);
 }
 
 describe("/api/agents GET", () => {

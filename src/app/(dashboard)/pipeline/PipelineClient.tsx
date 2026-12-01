@@ -100,7 +100,6 @@ export default function PipelineClient() {
   useAutoRefresh(fetchData, { intervalMs: 60000, pauseWhenHidden: true });
 
   // Pipeline-Kanban Bridge: Fetch Kanban tasks when card is expanded
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fetchKanbanTasks = async (oppId: string, company: string) => {
     if (kanbanTasks[oppId] || loadingTasks[oppId]) return;
 

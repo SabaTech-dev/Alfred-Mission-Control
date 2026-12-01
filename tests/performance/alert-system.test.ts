@@ -98,7 +98,7 @@ describe('Alert System', () => {
       createAlert({ level: 'WARN', category: 'api', message: 'Warn 2', endpoint: '/api/kanban/tasks', value: 180, threshold: 100 });
 
       const allAlerts = loadAlerts();
-      const warnAlerts = allAlerts.filter((a: any) => a.level === 'WARN');
+      const warnAlerts = allAlerts.filter((a: { level: string }) => a.level === 'WARN');
       expect(warnAlerts).toHaveLength(2);
     });
 
@@ -110,7 +110,7 @@ describe('Alert System', () => {
       createAlert({ level: 'WARN', category: 'lighthouse', message: 'Score low', endpoint: '/', value: 85, threshold: 90 });
 
       const allAlerts = loadAlerts();
-      const apiAlerts = allAlerts.filter((a: any) => a.category === 'api');
+      const apiAlerts = allAlerts.filter((a: { category: string }) => a.category === 'api');
       expect(apiAlerts).toHaveLength(1);
     });
   });

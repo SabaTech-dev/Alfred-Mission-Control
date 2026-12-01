@@ -207,7 +207,7 @@ export function getKanbanStats(): KanbanStats {
     }
 
     // Try to load sqlite-wrapper (node-sqlite3-wasm), but handle failure gracefully (e.g., in test environments)
-    let SqliteDb: any = null;
+    let SqliteDb: typeof import("@/lib/sqlite-wrapper").Database | null = null;
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const mod = require("@/lib/sqlite-wrapper");

@@ -191,7 +191,6 @@ export function useRealtime(options: UseRealtimeOptions = {}): UseRealtimeReturn
           onDisconnect?.();
         }
       }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [enabled, channelsKey, onEvent, onConnect, onDisconnect, onError, state.isConnected]);
 
   const subscribe = useCallback(async (newChannels: ChannelName[]) => {

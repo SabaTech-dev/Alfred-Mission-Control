@@ -61,7 +61,6 @@ export function useHeartbeat({ data, onSave }: UseHeartbeatOptions) {
     } else {
       setContent(data.heartbeatMd);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedAgentId, data.heartbeatMd]);
 
   const loadAgentHeartbeatMd = async (agentId: string) => {

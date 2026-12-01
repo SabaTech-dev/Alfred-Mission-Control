@@ -2,7 +2,7 @@
  * Middleware to prevent "blank tool name" errors
  * Validates tool names before execution
  */
-export function validateToolCall(toolName: string, _args: any): { valid: boolean; error?: string } {
+export function validateToolCall(toolName: string, _args: unknown): { valid: boolean; error?: string } {
   // Check for blank or null tool names
   if (!toolName || typeof toolName !== 'string' || toolName.trim() === '') {
     return { 
@@ -23,7 +23,7 @@ export function validateToolCall(toolName: string, _args: any): { valid: boolean
   return { valid: true };
 }
 
-export function safeToolCall(toolName: string, args: any, toolExecutor: (toolName: string, args: unknown) => Promise<unknown>) {
+export function safeToolCall(toolName: string, args: unknown, toolExecutor: (toolName: string, args: unknown) => Promise<unknown>) {
   const validation = validateToolCall(toolName, args);
   if (!validation.valid) {
     console.warn(`[tool-validation] Blocked invalid tool call: ${validation.error}`);

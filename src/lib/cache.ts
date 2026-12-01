@@ -18,7 +18,7 @@ function validateKey(key: string): boolean {
   return /^[a-zA-Z0-9_\-:.]+$/.test(key) && key.length <= 256;
 }
 
-export function createAsyncCache<T = any>(options?: CacheOptions<T>) {
+export function createAsyncCache<T = unknown>(options?: CacheOptions<T>) {
   const cache = new Map<string, CacheEntry<T>>();
   const ttlMs = options?.ttlMs ?? 60_000;
   const compute = options?.compute;
@@ -86,7 +86,7 @@ export function createAsyncCache<T = any>(options?: CacheOptions<T>) {
   };
 }
 
-export function createCache<T = any>(options?: CacheOptions<T>) {
+export function createCache<T = unknown>(options?: CacheOptions<T>) {
   const cache = new Map<string, CacheEntry<T>>();
   const ttlMs = options?.ttlMs ?? 60_000;
   const compute = options?.compute;

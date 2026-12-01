@@ -72,7 +72,7 @@ test.describe("3. Kanban API", () => {
     expect(data).toHaveProperty("columns");
     expect(Array.isArray(data.columns)).toBeTruthy();
     // Should have standard columns
-    const columnIds = data.columns.map((c: any) => c.id);
+    const columnIds = data.columns.map((c: { id: string }) => c.id);
     expect(columnIds).toContain("backlog");
     expect(columnIds).toContain("in_progress");
     expect(columnIds).toContain("review");

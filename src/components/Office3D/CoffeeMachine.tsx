@@ -219,7 +219,7 @@ export default function CoffeeMachine({ position, onClick }: CoffeeMachineProps)
       {[0, 1, 2].map((i) => (
         <mesh
           key={i}
-          ref={(el: any) => { if (el) steamRefs.current[i] = el; }}
+          ref={(el: Mesh | null) => { if (el) steamRefs.current[i] = el; }}
           position={[0, 1.45, 0.12]}
         >
           <sphereGeometry args={[0.02, 8, 8]} />

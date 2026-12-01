@@ -198,7 +198,6 @@ export function getNextRuns(
   expr: string,
   count: number = 3,
   fromDate: Date = new Date(),
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _timezone: string = "UTC"
 ): Date[] {
   const parts = parseCron(expr);

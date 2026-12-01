@@ -13,6 +13,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listTasks } from "@/lib/kanban-db";
 import { requireAgentOrSessionAuth } from "@/lib/auth-helpers";
+import type { KanbanTask } from "@/lib/kanban/kanban-types";
 
 export const dynamic = "force-dynamic";
 
@@ -146,13 +147,13 @@ export async function GET(request: NextRequest) {
  * Calculate metrics for each status
  */
 function calculateStatusMetrics(
-  tasks: any[],
+  tasks: KanbanTask[],
   now: number
 ): Record<string, StatusMetric> {
   const metrics: Record<string, StatusMetric> = {};
 
   // Group tasks by status
-  const tasksByStatus: Record<string, any[]> = {};
+  const tasksByStatus: Record<string, KanbanTask[]> = {};
   for (const task of tasks) {
     if (!tasksByStatus[task.status]) {
       tasksByStatus[task.status] = [];
@@ -186,7 +187,7 @@ function calculateStatusMetrics(
 /**
  * Identify tasks that have been in a status too long
  */
-function identifyStuckTasks(tasks: any[], now: number): StuckTask[] {
+function identifyStuckTasks(tasks: KanbanTask[], now: number): StuckTask[] {
   const stuckTasks: StuckTask[] = [];
 
   for (const task of tasks) {
@@ -220,14 +221,14 @@ function identifyStuckTasks(tasks: any[], now: number): StuckTask[] {
  * Calculate metrics for each specialist
  */
 function calculateSpecialistMetrics(
-  tasks: any[],
+  tasks: KanbanTask[],
   now: number,
   days: number
 ): Record<string, SpecialistMetric> {
   const metrics: Record<string, SpecialistMetric> = {};
 
   // Group tasks by assignee
-  const tasksByAssignee: Record<string, any[]> = {};
+  const tasksByAssignee: Record<string, KanbanTask[]> = {};
   for (const task of tasks) {
     const assignee = task.assignee || "unassigned";
     if (!tasksByAssignee[assignee]) {
@@ -247,7 +248,7 @@ function calculateSpecialistMetrics(
       .filter((t) => t.status === "done" && t.doneAt)
       .map((t) => {
         const created = new Date(t.created_at).getTime();
-        const done = new Date(t.doneAt).getTime();
+        const done = new Date(t.doneAt as string).getTime();
         return done - created;
       });
 
@@ -275,7 +276,7 @@ function calculateSpecialistMetrics(
 /**
  * Calculate cycle time metrics
  */
-function calculateCycleTime(tasks: any[]): {
+function calculateCycleTime(tasks: KanbanTask[]): {
   overall: number;
   byType: Record<string, number>;
 } {
@@ -283,7 +284,7 @@ function calculateCycleTime(tasks: any[]): {
 
   const cycleTimes = completedTasks.map((task) => {
     const created = new Date(task.created_at).getTime();
-    const done = new Date(task.doneAt).getTime();
+    const done = new Date(task.doneAt as string).getTime();
     return done - created;
   });
 
@@ -294,7 +295,7 @@ function calculateCycleTime(tasks: any[]): {
 
   // Group by task type (using labels or priority)
   const byType: Record<string, number> = {};
-  const tasksByType: Record<string, any[]> = {};
+  const tasksByType: Record<string, KanbanTask[]> = {};
 
   for (const task of completedTasks) {
     // Use priority as type for now, could be enhanced to use labels
@@ -308,7 +309,7 @@ function calculateCycleTime(tasks: any[]): {
   for (const [type, typeTasks] of Object.entries(tasksByType)) {
     const typeCycleTimes = typeTasks.map((task) => {
       const created = new Date(task.created_at).getTime();
-      const done = new Date(task.doneAt).getTime();
+      const done = new Date(task.doneAt as string).getTime();
       return done - created;
     });
 

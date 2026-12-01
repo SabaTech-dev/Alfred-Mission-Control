@@ -96,7 +96,6 @@ export function useKanbanData(initialData: KanbanInitialData) {
     setIsModalOpen(true);
   }, []);
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleAddTask = useCallback((_columnId: string) => {
     setEditingTask(null);
     setIsModalOpen(true);

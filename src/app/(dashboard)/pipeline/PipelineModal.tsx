@@ -3,13 +3,14 @@
 import { X, Save,  } from "lucide-react";
 import { PipelineStage, type Opportunity } from "@/lib/pipeline-types";
 import { PIPELINE_STAGES, STAGE_LABELS } from "@/lib/pipeline-types";
+import type { CreateOpportunityInput } from "@/lib/pipeline-db";
 
 interface PipelineModalProps {
   showForm: boolean;
   editingId: string | null;
-  formData: any;
+  formData: Partial<CreateOpportunityInput>;
   setShowForm: (show: boolean) => void;
-  onFormDataChange: (data: any) => void;
+  onFormDataChange: (data: Partial<CreateOpportunityInput>) => void;
   onSave: () => void;
 }
 

@@ -31,10 +31,10 @@ function performSync(): { success: boolean; error?: string } {
     });
 
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     return {
       success: false,
-      error: error.message || "Sync failed",
+      error: (error as Error).message || "Sync failed",
     };
   }
 }

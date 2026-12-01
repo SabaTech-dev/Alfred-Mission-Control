@@ -202,7 +202,7 @@ export function getOpportunity(id: string): Opportunity | null {
 }
 
 // Whitelist de columnas permitidas para SQL injection prevention
-const ALLOWED_UPDATE_COLUMNS = [
+const ALLOWED_UPDATE_COLUMNS: readonly string[] = [
   "company",
   "contact_name",
   "contact_email",
@@ -231,7 +231,7 @@ export function updateOpportunity(id: string, input: UpdateOpportunityInput): Op
 
   for (const [key, val] of Object.entries(input)) {
     // SQL injection prevention: solo columnas whitelist pueden actualizarse
-    if (val !== undefined && ALLOWED_UPDATE_COLUMNS.includes(key as any)) {
+    if (val !== undefined && ALLOWED_UPDATE_COLUMNS.includes(key)) {
       updates.push(`${key} = ?`);
       values.push(val);
     }

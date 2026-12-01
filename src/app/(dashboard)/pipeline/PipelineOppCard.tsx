@@ -4,6 +4,7 @@ import { ArrowRight, Edit3, Trash2 } from "lucide-react";
 import { PipelineStage, type Opportunity } from "@/lib/pipeline-types";
 import { formatDate, formatCurrency, serviceLabels, STATUS_COLORS } from "./PipelineTypes";
 import type { KanbanTaskStatus } from "./PipelineTypes";
+import type { KanbanTask } from "@/lib/kanban/kanban-types";
 
 interface OppCardProps {
   opp: Opportunity;
@@ -14,7 +15,7 @@ interface OppCardProps {
   onDelete: (id: string) => void;
   onClick?: () => void;
   activeStages: PipelineStage[];
-  kanbanTasks: any[];
+  kanbanTasks: KanbanTask[];
   loadingTasks: boolean;
 }
 

@@ -2,7 +2,7 @@ export interface Frontmatter {
   title?: string;
   date?: string;
   tags?: string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface NoteData {

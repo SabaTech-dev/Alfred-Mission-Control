@@ -28,7 +28,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
   });
 
   describe('API Response Time Tests', () => {
-    let baselineTimes: any = null;
+    let baselineTimes: Record<string, { responseTime: number }> | null = null;
 
     beforeAll(async () => {
       // Cargar tiempos del baseline
@@ -133,7 +133,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
       
       // Usar promedio del baseline + 50% de margen
       if (baselineTimes) {
-        const baselineTimesArray = Object.values(baselineTimes).map((endpoint: any) => endpoint.responseTime * 1000);
+        const baselineTimesArray = Object.values(baselineTimes).map((endpoint) => endpoint.responseTime * 1000);
         const baselineAverage = baselineTimesArray.reduce((sum: number, time: number) => sum + time, 0) / baselineTimesArray.length;
         const threshold = baselineAverage + (baselineAverage * 0.5); // 50% de margen
         expect(average).toBeLessThan(threshold);
@@ -145,7 +145,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
   });
 
   describe('Lighthouse Performance Tests', () => {
-    let lighthouseScores: any = null;
+    let lighthouseScores: Record<string, { score: number }> | null = null;
 
     beforeAll(async () => {
       // Cargar resultados del Lighthouse baseline
@@ -205,8 +205,8 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
   });
 
   describe('Bundle Size Tests', () => {
-    let buildStats: any = null;
-    let _baselineData: any = null;
+    let buildStats: { assets: Array<{ name: string; size?: number }> } | null = null;
+    let _baselineData: unknown = null;
 
     beforeAll(async () => {
       // Cargar datos del baseline
@@ -253,7 +253,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
 
     it('main bundle should be under 2MB', () => {
       if (buildStats && buildStats.assets) {
-        const mainBundle = buildStats.assets.find((asset: any) => 
+        const mainBundle = buildStats.assets.find((asset) =>
           asset.name.includes('main') || asset.name.includes('pages')
         );
         
@@ -272,7 +272,7 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
 
     it('total bundle size should be under 5MB', () => {
       if (buildStats && buildStats.assets) {
-        const totalSize = buildStats.assets.reduce((sum: number, asset: any) => sum + (asset.size || 0), 0);
+        const totalSize = buildStats.assets.reduce((sum, asset) => sum + (asset.size || 0), 0);
         const maxSize = 5 * 1024 * 1024; // 5MB en bytes
         expect(totalSize).toBeLessThan(maxSize);
       } else {
@@ -283,8 +283,8 @@ describe('Performance Suite - Phase 1: Discovery and Baseline', () => {
   });
 
   describe('Web Vitals Tests', () => {
-    let _lighthouseData: any = null;
-    let baselineMetrics: any = null;
+    let _lighthouseData: unknown = null;
+    let baselineMetrics: { fcp: number | null; lcp: number | null; cls: number | null; tbt: number | null; interactive: number | null } | null = null;
 
     beforeAll(async () => {
       // Cargar datos del Lighthouse baseline

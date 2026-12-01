@@ -19,7 +19,7 @@ vi.mock("@/lib/telemetry/dashboard-snapshot", () => ({
 async function callGet() {
   const route = await import("./route");
   const mockRequest = new Request("http://localhost:3000/api/agents/status");
-  const response = await route.GET(mockRequest as any);
+  const response = await route.GET(mockRequest as Parameters<typeof route.GET>[0]);
   if (!response) throw new Error("Expected a response");
   return response;
 }

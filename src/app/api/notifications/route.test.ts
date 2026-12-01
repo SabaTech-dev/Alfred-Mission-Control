@@ -52,22 +52,22 @@ function makeRequest(url: string, init?: { body?: unknown; method?: string }): R
 
 async function callGet(url = "http://localhost/api/notifications") {
   const route = await import("./route");
-  return route.GET(makeRequest(url) as any);
+  return route.GET(makeRequest(url) as Parameters<typeof route.GET>[0]);
 }
 
 async function callPost(body: unknown, url = "http://localhost/api/notifications") {
   const route = await import("./route");
-  return route.POST(makeRequest(url, { body, method: "POST" }) as any);
+  return route.POST(makeRequest(url, { body, method: "POST" }) as Parameters<typeof route.POST>[0]);
 }
 
 async function callPatch(body: unknown) {
   const route = await import("./route");
-  return route.PATCH(makeRequest("http://localhost/api/notifications", { body, method: "PATCH" }) as any);
+  return route.PATCH(makeRequest("http://localhost/api/notifications", { body, method: "PATCH" }) as Parameters<typeof route.PATCH>[0]);
 }
 
 async function callDelete(url: string) {
   const route = await import("./route");
-  return route.DELETE(makeRequest(url, { method: "DELETE" }) as any);
+  return route.DELETE(makeRequest(url, { method: "DELETE" }) as Parameters<typeof route.DELETE>[0]);
 }
 
 describe("/api/notifications GET", () => {

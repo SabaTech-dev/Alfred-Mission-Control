@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import type { ThreeEvent } from '@react-three/fiber';
 import { Box, Text } from '@react-three/drei';
 import type { Mesh } from 'three';
 import type { AvatarState, AvatarAccessories } from './agentsConfig';
@@ -181,15 +182,15 @@ export default function AgentDesk({
           position={[0, 0.75, 0]}
           castShadow
           receiveShadow
-          onClick={(e: any) => {
+          onClick={(e: ThreeEvent<MouseEvent>) => {
             e.stopPropagation();
             onClick();
           }}
-          onPointerOver={(e: any) => {
+          onPointerOver={(e: ThreeEvent<PointerEvent>) => {
             e.stopPropagation();
             setHovered(true);
           }}
-          onPointerOut={(e: any) => {
+          onPointerOut={(e: ThreeEvent<PointerEvent>) => {
             e.stopPropagation();
             setHovered(false);
           }}
@@ -205,7 +206,7 @@ export default function AgentDesk({
       {/* Monitor */}
       <group
         position={[0, 1.5, -0.5]}
-        onClick={(e: any) => {
+        onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation();
           onClick();
         }}

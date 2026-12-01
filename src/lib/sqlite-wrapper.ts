@@ -105,7 +105,7 @@ export class Database {
     this.db.exec(sql);
   }
 
-  pragma(sql: string): any {
+  pragma(sql: string): unknown {
     this.ensureOpen();
     // Assignment form ("journal_mode = WAL") sets then reads back the value;
     // bare form ("journal_mode") just reads it. node:sqlite exposes PRAGMAs
@@ -136,8 +136,8 @@ export class Database {
    * implement it directly. Synchronous + single-threaded, matching the
    * previous semantics; throws from `fn` propagate after a safe ROLLBACK.
    */
-  transaction<T extends any[]>(fn: (...args: T) => any): (...args: T) => ReturnType<typeof fn> {
-    return (...args: T) => {
+  transaction<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
+    return (...args: A) => {
       this.ensureOpen();
       this.db.exec("BEGIN");
       let committed = false;
@@ -154,7 +154,7 @@ export class Database {
     };
   }
 
-  get(sql: string, ...params: any[]): any {
+  get(sql: string, ...params: unknown[]): unknown {
     this.ensureOpen();
     if (params.length === 1 && params[0] !== null && typeof params[0] === "object" && !Array.isArray(params[0])) {
       return this.db.prepare(sql).get(params[0]);
@@ -163,7 +163,8 @@ export class Database {
     return this.db.prepare(sql).get(...args);
   }
 
-  all(sql: string, ...params: any[]): any[] {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- rows are consumer-cast today (lcm-store, pipeline-db, webhooks-store); a stricter row type ripples into 10+ call sites
+  all(sql: string, ...params: unknown[]): any[] {
     this.ensureOpen();
     if (params.length === 1 && params[0] !== null && typeof params[0] === "object" && !Array.isArray(params[0])) {
       return this.db.prepare(sql).all(params[0]);
@@ -172,7 +173,7 @@ export class Database {
     return this.db.prepare(sql).all(...args);
   }
 
-  run(sql: string, ...params: any[]): { changes: number; lastInsertRowid: number | bigint } {
+  run(sql: string, ...params: unknown[]): { changes: number; lastInsertRowid: number | bigint } {
     this.ensureOpen();
     if (params.length === 1 && params[0] !== null && typeof params[0] === "object" && !Array.isArray(params[0])) {
       return this.db.prepare(sql).run(params[0]);
@@ -205,7 +206,7 @@ class PreparedStatement {
     this.stmt = stmt;
   }
 
-  run(...params: any[]): { changes: number; lastInsertRowid: number | bigint } {
+  run(...params: unknown[]): { changes: number; lastInsertRowid: number | bigint } {
     if (params.length === 1 && params[0] !== null && typeof params[0] === "object" && !Array.isArray(params[0])) {
       return this.stmt.run(params[0]);
     }
@@ -213,7 +214,7 @@ class PreparedStatement {
     return this.stmt.run(...args);
   }
 
-  get(...params: any[]): any {
+  get(...params: unknown[]): unknown {
     if (params.length === 1 && params[0] !== null && typeof params[0] === "object" && !Array.isArray(params[0])) {
       return this.stmt.get(params[0]);
     }
@@ -221,7 +222,8 @@ class PreparedStatement {
     return this.stmt.get(...args);
   }
 
-  all(...params: any[]): any[] {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- rows are consumer-cast today (lcm-store, pipeline-db, webhooks-store); a stricter row type ripples into 10+ call sites
+  all(...params: unknown[]): any[] {
     if (params.length === 1 && params[0] !== null && typeof params[0] === "object" && !Array.isArray(params[0])) {
       return this.stmt.all(params[0]);
     }

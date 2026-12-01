@@ -85,7 +85,7 @@ export const webhooksStore = {
 
   findById(id: string): WebhookEntry | null {
     const db = getDb();
-    const row = db.prepare("SELECT * FROM webhooks WHERE id = ?").get(id);
+    const row = db.prepare("SELECT * FROM webhooks WHERE id = ?").get(id) as Record<string, unknown> | undefined;
     return row ? rowToWebhook(row) : null;
   },
 
