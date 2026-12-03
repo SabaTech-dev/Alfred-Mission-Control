@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck, Trash2, Filter } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { authFetch } from "@/lib/auth-fetch";
@@ -52,7 +52,7 @@ export default function NotificationsClient() {
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [typeFilter, setTypeFilter] = useState<"all" | "info" | "success" | "warning" | "error">("all");
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -67,11 +67,11 @@ export default function NotificationsClient() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filter]);
 
   useEffect(() => {
     fetchNotifications();
-  }, [filter]);
+  }, [fetchNotifications]);
 
   const markAsRead = async (id: string) => {
     try {

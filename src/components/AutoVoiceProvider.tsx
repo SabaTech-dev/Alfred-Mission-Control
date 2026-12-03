@@ -28,15 +28,7 @@ export function AutoVoiceProvider({ children }: { children: ReactNode }) {
       messages,
       setMessages,
     }),
-    [
-      voice.isEnabled,
-      voice.isSpeaking,
-      voice.isSupported,
-      voice.toggle,
-      voice.speak,
-      voice.stop,
-      messages,
-    ],
+    [voice, messages],
   );
 
   return <AutoVoiceContext.Provider value={value}>{children}</AutoVoiceContext.Provider>;

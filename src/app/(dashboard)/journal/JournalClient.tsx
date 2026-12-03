@@ -27,6 +27,7 @@ export default function JournalClient({ initialData }: { initialData?: JournalIn
     if (!initialData?.entries) {
       fetchEntries();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- carga inicial solo al montar: startDate/endDate aplican en el refresco manual; añadir fetchEntries con sus deps auto-refrescaría al teclear fechas (cambio de UX)
   }, [initialData]);
 
   const fetchEntries = async () => {

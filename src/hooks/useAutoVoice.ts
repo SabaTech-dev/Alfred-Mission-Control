@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const STORAGE_KEY = "mc-auto-voice-enabled";
 
@@ -129,5 +129,13 @@ export function useAutoVoice(messages?: AutoVoiceMessage[]): UseAutoVoiceResult 
     };
   }, []);
 
-  return { isEnabled, isSpeaking, isSupported, toggle, speak, stop };
+  // Objeto estable por render: los valores son primitivos y las funciones
+  // están useCallback-adas, así que esta memoización produce una identidad
+  // que solo cambia cuando algo de lo anterior cambia. Permite que el
+  // provider dependa de `voice` como dep única sin perder memoización.
+  const voice = useMemo(
+    () => ({ isEnabled, isSpeaking, isSupported, toggle, speak, stop }),
+    [isEnabled, isSpeaking, isSupported, toggle, speak, stop],
+  );
+  return voice;
 }
