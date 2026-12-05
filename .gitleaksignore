@@ -1,0 +1,19 @@
+# .gitleaksignore — Alfred-Mission-Control
+# FP/fixture de tests (triaje gitleaks 597, card dfb090bf, 05-dic): valores sintéticos
+# de tests (cors-test-*, test-secret-*, my-secret-api-key-12345). Expiry: revisión
+# trimestral en el mantenimiento mensual de higiene. NO aplicar a findings de prod.
+938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:vitest.setup.ts:generic-api-key:5
+938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:src/lib/jwt-utils.test.ts:generic-api-key:26
+938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:src/lib/jwt-utils.test.ts:generic-api-key:112
+938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:src/lib/jwt-utils.test.ts:generic-api-key:119
+938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:src/lib/jwt-utils.test.ts:generic-api-key:128
+5db21dfac70a0ef7ee6fdf3be773d01a50ec1aae:src/app/api/sessions/[key]/transcript/route.test.ts:generic-api-key:29
+e9406afe3542087eea9f95c1f285c504b9579179:src/app/api/kanban/agent/tasks/[id]/comments/route.test.ts:generic-api-key:37
+e9406afe3542087eea9f95c1f285c504b9579179:src/app/api/kanban/agent/tasks/[id]/route.test.ts:generic-api-key:37
+e9406afe3542087eea9f95c1f285c504b9579179:src/app/api/heartbeat/route.test.ts:generic-api-key:13
+7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/[id]/claim/route.test.ts:generic-api-key:33
+7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/[id]/move/route.test.ts:generic-api-key:33
+7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/[id]/route.test.ts:generic-api-key:35
+7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/route.test.ts:generic-api-key:29
+7eea8f0095bbc4659f76fb79c28c853936d52d76:middleware.test.ts:generic-api-key:15
+7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/[id]/comments/route.test.ts:generic-api-key:35
