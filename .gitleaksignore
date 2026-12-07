@@ -1,19 +1,54 @@
-# .gitleaksignore — Alfred-Mission-Control
-# FP/fixture de tests (triaje gitleaks 597, card dfb090bf, 05-dic): valores sintéticos
-# de tests (cors-test-*, test-secret-*, my-secret-api-key-12345). Expiry: revisión
-# trimestral en el mantenimiento mensual de higiene. NO aplicar a findings de prod.
-938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:vitest.setup.ts:generic-api-key:5
-938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:src/lib/jwt-utils.test.ts:generic-api-key:26
-938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:src/lib/jwt-utils.test.ts:generic-api-key:112
-938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:src/lib/jwt-utils.test.ts:generic-api-key:119
-938b5b1d24d97d7fe739bba6a4134dd9da99e6a6:src/lib/jwt-utils.test.ts:generic-api-key:128
-5db21dfac70a0ef7ee6fdf3be773d01a50ec1aae:src/app/api/sessions/[key]/transcript/route.test.ts:generic-api-key:29
-e9406afe3542087eea9f95c1f285c504b9579179:src/app/api/kanban/agent/tasks/[id]/comments/route.test.ts:generic-api-key:37
-e9406afe3542087eea9f95c1f285c504b9579179:src/app/api/kanban/agent/tasks/[id]/route.test.ts:generic-api-key:37
-e9406afe3542087eea9f95c1f285c504b9579179:src/app/api/heartbeat/route.test.ts:generic-api-key:13
-7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/[id]/claim/route.test.ts:generic-api-key:33
-7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/[id]/move/route.test.ts:generic-api-key:33
-7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/[id]/route.test.ts:generic-api-key:35
-7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/route.test.ts:generic-api-key:29
-7eea8f0095bbc4659f76fb79c28c853936d52d76:middleware.test.ts:generic-api-key:15
-7eea8f0095bbc4659f76fb79c28c853936d52d76:src/app/api/kanban/tasks/[id]/comments/route.test.ts:generic-api-key:35
+# gitleaks baseline 2026-12-07 (card 8474d91e) — fingerprints FP: docs con claves de ejemplo localhost
+# (sk-boti-secret-2026), JWT expirado (exp 2026-05) y secrets DUMMY de tests (test-secret-1234...)
+vitest.setup.ts:generic-api-key:5
+src/lib/jwt-utils.test.ts:generic-api-key:26
+src/lib/jwt-utils.test.ts:generic-api-key:112
+src/lib/jwt-utils.test.ts:generic-api-key:119
+src/lib/jwt-utils.test.ts:generic-api-key:128
+scripts/load-opportunities-api.sh:generic-api-key:4
+src/app/api/sessions/[key]/transcript/route.test.ts:generic-api-key:29
+src/app/api/kanban/agent/tasks/[id]/comments/route.test.ts:generic-api-key:37
+src/app/api/kanban/agent/tasks/[id]/route.test.ts:generic-api-key:37
+src/app/api/heartbeat/route.test.ts:generic-api-key:13
+src/app/api/kanban/tasks/[id]/comments/route.test.ts:generic-api-key:35
+src/app/api/kanban/tasks/[id]/route.test.ts:generic-api-key:35
+src/app/api/kanban/tasks/[id]/claim/route.test.ts:generic-api-key:33
+src/app/api/kanban/tasks/[id]/move/route.test.ts:generic-api-key:33
+src/app/api/kanban/tasks/route.test.ts:generic-api-key:29
+middleware.test.ts:generic-api-key:15
+docs/agent-integration.md:generic-api-key:101
+docs/agent-integration.md:generic-api-key:111
+docs/agent-integration.md:generic-api-key:120
+docs/agent-integration.md:curl-auth-header:118
+docs/AGENT_KANBAN_API.md:generic-api-key:134
+docs/AGENT_KANBAN_API.md:generic-api-key:176
+docs/AGENT_KANBAN_API.md:curl-auth-header:131
+docs/AGENT_KANBAN_API.md:curl-auth-header:148
+docs/AGENT_KANBAN_API.md:curl-auth-header:153
+docs/AGENT_KANBAN_API.md:curl-auth-header:163
+docs/AGENT_KANBAN_API.md:curl-auth-header:173
+docs/HEARTBEAT-SETUP.md:generic-api-key:560
+docs/agent-integration.md:curl-auth-header:63
+docs/agent-integration.md:curl-auth-header:70
+docs/agent-integration.md:curl-auth-header:79
+docs/agent-integration.md:curl-auth-header:88
+docs/agent-integration.md:curl-auth-header:97
+docs/agent-integration.md:curl-auth-header:104
+docs/agent-integration.md:curl-auth-header:111
+docs/agent-integration.md:curl-auth-header:117
+docs/agent-integration.md:curl-auth-header:125
+docs/agent-integration.md:curl-auth-header:133
+docs/agent-integration.md:curl-auth-header:205
+docs/agent-integration.md:curl-auth-header:217
+docs/agent-integration.md:curl-auth-header:223
+docs/agent-integration.md:curl-auth-header:230
+docs/agent-integration.md:curl-auth-header:237
+docs/agent-integration.md:generic-api-key:91
+docs/agent-integration.md:generic-api-key:99
+docs/agent-integration.md:generic-api-key:208
+docs/agent-integration.md:generic-api-key:240
+README.es.md:generic-api-key:220
+AGENT_TASKS_KANBAN_ISSUES.md:curl-auth-header:855
+AGENT_TASKS_KANBAN_ISSUES.md:curl-auth-header:871
+AGENT_TASKS_KANBAN_ISSUES.md:curl-auth-header:880
+AGENT_TASKS_KANBAN_ISSUES.md:curl-auth-header:889
