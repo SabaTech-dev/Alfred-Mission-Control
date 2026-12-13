@@ -179,7 +179,7 @@ function getAgentStatusFromFiles(
     } else if (minutesSinceUpdate < 30) {
       return { isActive: false, currentTask: `IDLE: ${currentTask}`, lastSeen };
     } else {
-      return { isActive: false, currentTask: "SLEEPING: zzZ...", lastSeen };
+      return { isActive: false, currentTask: "SLEEPING: zzZ...", lastSeen: 0 };
     }
   } catch {
     // No memory file or error reading
@@ -192,28 +192,35 @@ export async function GET() {
     const configPath = (process.env.OPENCLAW_DIR || "/home/joker/.openclaw") + "/openclaw.json";
     const config = JSON.parse(readFileSync(configPath, "utf-8"));
 
+    // openclaw.json stores agents as a dict keyed by id (agents.entries).
+    // The old code read `agents.list`, which never existed and threw on every
+    // request, turning this endpoint into a 500 that broke the office and
+    // pipeline-governance views (audit b7cc4088, 2026-12-13).
+    const agentEntries: Record<string, AgentConfigEntry> =
+      config.agents?.entries ?? {};
+
     // Try gateway first, fallback to file-based
     const gatewayStatus = await getAgentStatusFromGateway();
 
-    const agents = config.agents.list.map((agent: AgentConfigEntry) => {
-      const agentInfo = AGENT_CONFIG[agent.id as keyof typeof AGENT_CONFIG] || {
+    const agents = Object.entries(agentEntries).map(([agentId, agent]) => {
+      const agentInfo = AGENT_CONFIG[agentId as keyof typeof AGENT_CONFIG] || {
         emoji: "🤖",
         color: "#666",
-        name: agent.name || agent.id,
+        name: agent.name || agentId,
         role: "Agent",
       };
 
       // Get status from gateway, or fallback to files
-      let status = gatewayStatus[agent.id];
+      let status = gatewayStatus[agentId];
       if (!status && agent.workspace) {
-        status = getAgentStatusFromFiles(agent.id, agent.workspace);
+        status = getAgentStatusFromFiles(agentId, agent.workspace);
       }
 
       // Default status if not found
       const finalStatus = status || { isActive: false, currentTask: "Offline", lastSeen: 0 };
 
       // Map freelance -> devclaw for canvas compatibility
-      const canvasId = agent.id === "freelance" ? "devclaw" : agent.id;
+      const canvasId = agentId === "freelance" ? "devclaw" : agentId;
 
       return {
         id: canvasId,
