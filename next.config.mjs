@@ -16,6 +16,17 @@ const nextConfig = {
   },
 
   outputFileTracingRoot: __dirname,
+  // Canonical route redirect (audit b7cc4088): /activities duplicated
+  // /activity in the UX; redirect permanently so the duplicate disappears.
+  async redirects() {
+    return [
+      {
+        source: "/activities",
+        destination: "/activity",
+        permanent: true,
+      },
+    ];
+  },
   // Avoid NFT tracing the entire workspace via dynamic fs reads in API routes
   outputFileTracingExcludes: [
     '../reports/**/*',
