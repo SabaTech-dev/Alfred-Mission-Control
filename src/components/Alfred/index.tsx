@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Cpu, HardDrive, Activity,  Wifi, WifiOff } from "lucide-react";
-import { authFetch } from "@/lib/auth-fetch";
+import { useSharedResource } from "@/hooks/useSharedResource";
 
 export { Dock } from "./Dock";
 export { TopBar } from "./TopBar";
@@ -63,36 +63,17 @@ function metricColor(changeColor: MetricCardProps["changeColor"]): string {
 
 export function StatusBar() {
   const [now, setNow] = useState<Date | null>(null);
-  const [systemData, setSystemData] = useState<SystemMonitorData | null>(null);
-  const [_loading, setLoading] = useState(true);
+  // Shared polling loop with backoff (see useSharedResource) replaces the
+  // per-component fetch that flooded the console on 6+ views (b7cc4088).
+  const { data: systemData } = useSharedResource<SystemMonitorData>(
+    "/api/system/monitor"
+  );
 
   useEffect(() => {
     // Set date on client only to avoid hydration mismatch
     setNow(new Date());
 
-    const fetchSystemData = async () => {
-      try {
-        const res = await authFetch("/api/system/monitor");
-        if (res.ok) {
-          const data = await res.json();
-          setSystemData(data);
-        }
-      } catch (error) {
-        // Swallow abort errors from navigation — only log real failures
-        if (!(error instanceof TypeError && error.message === "Failed to fetch")) {
-          console.error("Failed to fetch system monitor data:", error);
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    // Fetch immediately
-    fetchSystemData();
-
-    // Then fetch every 30 seconds
     const intervalId = window.setInterval(() => {
-      fetchSystemData();
       setNow(new Date());
     }, 30_000);
 

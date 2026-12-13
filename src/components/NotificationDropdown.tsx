@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { Bell, CheckCheck, Trash2 } from "lucide-react";
 
 import { NotificationItem, Notification } from "@/components/NotificationItem";
 import { authFetch } from "@/lib/auth-fetch";
+import { useSharedResource, refreshSharedResource } from "@/hooks/useSharedResource";
 
 const iconButtonStyle: React.CSSProperties = {
   padding: "6px",
@@ -26,46 +27,16 @@ function handleIconButtonHover(e: React.MouseEvent<HTMLButtonElement>, active: b
 
 export function NotificationDropdown() {
   const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
+  // Shared polling loop with backoff (see useSharedResource) replaces the
+  // per-component fetch that flooded the console on 6+ views (b7cc4088).
+  const { data } = useSharedResource<{
+    notifications: Notification[];
+    unreadCount: number;
+  }>("/api/notifications");
+  const notifications = data?.notifications ?? [];
+  const unreadCount = data?.unreadCount ?? 0;
+  const loading = !data;
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const fetchNotifications = async () => {
-    try {
-      setLoading(true);
-      const res = await authFetch("/api/notifications");
-      const data = await res.json();
-      setNotifications(data.notifications || []);
-      setUnreadCount(data.unreadCount || 0);
-    } catch (error) {
-      console.error("Failed to fetch notifications:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchNotifications();
-    const interval = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen]);
 
   const markAsRead = async (id: string) => {
     try {
@@ -74,7 +45,7 @@ export function NotificationDropdown() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, read: true }),
       });
-      await fetchNotifications();
+      await refreshSharedResource("/api/notifications");
     } catch (error) {
       console.error("Failed to mark as read:", error);
     }
@@ -87,7 +58,7 @@ export function NotificationDropdown() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "markAllRead" }),
       });
-      await fetchNotifications();
+      await refreshSharedResource("/api/notifications");
     } catch (error) {
       console.error("Failed to mark all as read:", error);
     }
@@ -96,7 +67,7 @@ export function NotificationDropdown() {
   const deleteNotification = async (id: string) => {
     try {
       await authFetch(`/api/notifications?id=${id}`, { method: "DELETE" });
-      await fetchNotifications();
+      await refreshSharedResource("/api/notifications");
     } catch (error) {
       console.error("Failed to delete notification:", error);
     }
@@ -105,7 +76,7 @@ export function NotificationDropdown() {
   const clearRead = async () => {
     try {
       await authFetch("/api/notifications?action=clearRead", { method: "DELETE" });
-      await fetchNotifications();
+      await refreshSharedResource("/api/notifications");
     } catch (error) {
       console.error("Failed to clear read notifications:", error);
     }
