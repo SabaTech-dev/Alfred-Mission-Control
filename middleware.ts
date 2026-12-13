@@ -86,8 +86,6 @@ const AGENT_OR_SESSION_API_PREFIXES = [
   "/api/realtime",
   "/api/git",
   "/api/live",
-  "/api/hindsight",
-  "/api/swarm",
 ];
 
 // F-D: prefix matching is per-segment — "/api/config" must not match "/api/configx"
