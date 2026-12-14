@@ -6,31 +6,44 @@ import { isValidCron } from "@/lib/cron-parser";
 import { safeExecFile, isValidId, isValidCronAction } from "@/lib/safe-exec";
 import { validateBody, CreateCronJobSchema, UpdateCronJobSchema } from "@/lib/api-validation";
 import { buildCronAddArgs, shouldSendTimezone } from "@/lib/cron-args";
+import { createCache } from "@/lib/cache";
+import { paginate, parsePaginationParams } from "@/lib/api-pagination";
 
 export const dynamic = "force-dynamic";
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/home/joker/.openclaw";
 const CRON_JOBS_FILE = join(OPENCLAW_DIR, "cron", "jobs.json");
 
-export async function GET() {
-  try {
-    let rawJobs: Record<string, unknown>[] = [];
+/**
+ * Short-TTL cache for the cron jobs snapshot (audit improvement #8):
+ * the file/CLI read + mapping runs at most once per TTL (30s),
+ * so repeated dashboard polls do not re-read/re-map the payload.
+ */
+const CRON_CACHE_TTL_MS = 30_000;
 
-    if (existsSync(CRON_JOBS_FILE)) {
-      try {
-        const fileContent = readFileSync(CRON_JOBS_FILE, "utf-8");
-        const parsed = JSON.parse(fileContent);
-        rawJobs = (parsed.jobs as Record<string, unknown>[]) || [];
-      } catch (parseError) {
-        console.error("[cron API] Failed to parse cron jobs file:", parseError);
-        rawJobs = fetchCronJobsFromCLI();
-      }
-    } else {
-      console.warn("[cron API] Cron jobs file not found, falling back to CLI");
+const cronJobsCache = createCache<Record<string, unknown>[]>({
+  ttlMs: CRON_CACHE_TTL_MS,
+  compute: loadCronJobs,
+});
+
+function loadCronJobs(): Record<string, unknown>[] {
+  let rawJobs: Record<string, unknown>[] = [];
+
+  if (existsSync(CRON_JOBS_FILE)) {
+    try {
+      const fileContent = readFileSync(CRON_JOBS_FILE, "utf-8");
+      const parsed = JSON.parse(fileContent);
+      rawJobs = (parsed.jobs as Record<string, unknown>[]) || [];
+    } catch (parseError) {
+      console.error("[cron API] Failed to parse cron jobs file:", parseError);
       rawJobs = fetchCronJobsFromCLI();
     }
+  } else {
+    console.warn("[cron API] Cron jobs file not found, falling back to CLI");
+    rawJobs = fetchCronJobsFromCLI();
+  }
 
-    const cronJobs = rawJobs.map((job) => {
+  return rawJobs.map((job) => {
       const schedule = job.schedule as Record<string, unknown> | undefined;
       let scheduleDisplay = "Custom";
       let scheduleString = "* * * * *";
@@ -64,7 +77,30 @@ export async function GET() {
         sessionTarget: job.sessionTarget || "isolated",
         payload: job.payload || {},
       };
-    });
+  });
+}
+
+/**
+ * GET /api/cron
+ *
+ * Query params:
+ * - `page` / `limit` -- optional pagination. When either is provided the
+ *   response is `{ jobs, pagination }`; without them the legacy plain-array
+ *   shape is preserved for backward compatibility.
+ *
+ * Response is served from a 30s in-memory cache (invalidated by TTL).
+ */
+export async function GET(request: Request) {
+  try {
+    const url = new URL(request.url);
+    const cronJobs = cronJobsCache.get("jobs") || [];
+
+    const hasPaging = url.searchParams.has("page") || url.searchParams.has("limit");
+    if (hasPaging) {
+      const params = parsePaginationParams(url, { limit: 50 });
+      const { items, pagination } = paginate(cronJobs, params);
+      return NextResponse.json({ jobs: items, pagination });
+    }
 
     return NextResponse.json(cronJobs);
   } catch (error) {
@@ -95,7 +131,7 @@ function fetchCronJobsFromCLI(): Record<string, unknown>[] {
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     const rawBody = await request.json();
     const validation = validateBody(CreateCronJobSchema, rawBody);
@@ -143,7 +179,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function PUT(request: NextRequest) {
+export async function PUT(request: Request) {
   try {
     const rawBody = await request.json();
     const validation = validateBody(UpdateCronJobSchema, rawBody);
@@ -239,7 +275,7 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: NextRequest) {
+export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

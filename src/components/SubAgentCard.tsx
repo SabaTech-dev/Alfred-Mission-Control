@@ -1,7 +1,7 @@
 "use client";
 
 import { Bot, Clock, Zap, Cpu, CheckCircle, AlertCircle, Loader } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { HydrationSafeTime } from "@/components/HydrationSafeTime";
 
 interface SubAgentCardProps {
   subagent: {
@@ -133,7 +133,7 @@ export function SubAgentCard({ subagent }: SubAgentCardProps) {
         <div className="flex items-center gap-2">
           <Clock className="w-3 h-3" style={{ color: "var(--text-muted)" }} />
           <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
-            {formatDistanceToNow(new Date(subagent.startedAt), { addSuffix: true })}
+            <HydrationSafeTime date={subagent.startedAt} />
           </span>
         </div>
       </div>

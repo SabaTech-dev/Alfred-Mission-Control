@@ -11,14 +11,31 @@ import {
   type InstallProgress,
 } from "@/lib/skills-installer";
 import { listMergedSkills } from "@/operations/skills-ops";
+import { createCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 // In-memory store for install progress (would be Redis in production)
 const installProgress = new Map<string, InstallProgress>();
 
+/**
+ * Short-TTL cache for the merged skills list (audit improvement #4/#8):
+ * listMergedSkills is expensive; cache for SKILLS_CACHE_TTL_MS. Mutations
+ * (install/update/uninstall) invalidate it so the next read is fresh.
+ */
+const SKILLS_CACHE_TTL_MS = 30_000;
+
+const skillsCache = createCache<Awaited<ReturnType<typeof listMergedSkills>>>({
+  ttlMs: SKILLS_CACHE_TTL_MS,
+  compute: listMergedSkills,
+});
+
+function invalidateSkillsCache() {
+  skillsCache.invalidate();
+}
+
 // GET /api/skills - List all skills
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   const url = new URL(request.url);
   const action = url.searchParams.get("action");
 
@@ -52,7 +69,7 @@ export async function GET(request: NextRequest) {
     const source = url.searchParams.get("source") || "all";
     const summary = url.searchParams.get("summary") !== "false"; // default true
 
-    const allSkills = await listMergedSkills();
+    const allSkills = (await skillsCache.get("list")) || [];
 
     // Filter
     let filtered = allSkills;
@@ -89,7 +106,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/skills - Install a skill
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { action, skillId, version } = body;
@@ -109,6 +126,7 @@ export async function POST(request: NextRequest) {
         // Clean up progress after 5 minutes
         setTimeout(() => installProgress.delete(installId), 5 * 60 * 1000);
       });
+      invalidateSkillsCache();
 
       return NextResponse.json({
         ...result,
@@ -121,6 +139,7 @@ export async function POST(request: NextRequest) {
         installProgress.set(installId, progress);
         setTimeout(() => installProgress.delete(installId), 5 * 60 * 1000);
       });
+      invalidateSkillsCache();
 
       return NextResponse.json({
         ...result,
@@ -130,6 +149,7 @@ export async function POST(request: NextRequest) {
 
     if (action === "uninstall") {
       const result = await uninstallSkill(skillId);
+      invalidateSkillsCache();
       return NextResponse.json(result);
     }
 
