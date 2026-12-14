@@ -35,7 +35,7 @@ function invalidateSkillsCache() {
 }
 
 // GET /api/skills - List all skills
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   const url = new URL(request.url);
   const action = url.searchParams.get("action");
 

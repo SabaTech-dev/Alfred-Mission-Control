@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { SubagentInfo, TimelineEvent, SubagentMetrics } from "@/operations/subagent-ops";
 import { authFetch } from "@/lib/auth-fetch";
+import { HydrationSafeTime } from "@/components/HydrationSafeTime";
 
 export interface SubagentsInitialData {
   subagents: SubagentInfo[];
@@ -329,7 +330,7 @@ export default function SubagentsClient({ initialData }: { initialData: Subagent
         className="text-xs text-center"
         style={{ color: "var(--text-muted)" }}
       >
-        Last updated: {new Date(data.timestamp).toLocaleString()}
+        Last updated: <HydrationSafeTime date={data.timestamp} mode="datetime" />
         {" • "}
         Auto-refresh every 5 seconds
       </div>

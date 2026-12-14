@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle, AlertCircle, Play, Clock } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { HydrationSafeTime } from "@/components/HydrationSafeTime";
 
 interface TimelineEvent {
   id: string;
@@ -106,9 +106,7 @@ export function SubAgentTimeline({ events }: SubAgentTimelineProps) {
                     className="text-xs flex-shrink-0 ml-2"
                     style={{ color: "var(--text-muted)" }}
                   >
-                    {formatDistanceToNow(new Date(event.timestamp), {
-                      addSuffix: true,
-                    })}
+                    <HydrationSafeTime date={event.timestamp} />
                   </span>
                 </div>
 

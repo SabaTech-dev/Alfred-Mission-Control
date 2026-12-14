@@ -49,7 +49,6 @@ describe("Cron API pagination + cache", () => {
   });
 
   it("legacy default returns plain array", async () => {
-    // @ts-expect-error route accepts NextRequest, plain Request is compatible
     const res = await GET(req("http://localhost/api/cron"));
     expect(res.status).toBe(200);
     const json = await res.json();
@@ -62,7 +61,6 @@ describe("Cron API pagination + cache", () => {
     mocked.readFileSync.mockReturnValue(
       JSON.stringify({ jobs: Array.from({ length: 7 }, (_, i) => ({ ...JOB, id: `job-${i}` })) }),
     );
-    // @ts-expect-error compatible request
     const res = await GET(req("http://localhost/api/cron?page=2&limit=3"));
     const json = await res.json();
     expect(Array.isArray(json)).toBe(false);
@@ -71,9 +69,7 @@ describe("Cron API pagination + cache", () => {
   });
 
   it("caches the payload for short TTL (fs read once across two GETs)", async () => {
-    // @ts-expect-error compatible request
     await GET(req("http://localhost/api/cron"));
-    // @ts-expect-error compatible request
     await GET(req("http://localhost/api/cron"));
     expect(mocked.readFileSync).toHaveBeenCalledTimes(1);
   });
@@ -84,7 +80,6 @@ describe("Cron API pagination + cache", () => {
       status: 0,
       stdout: JSON.stringify({ jobs: [JOB] }),
     });
-    // @ts-expect-error compatible request
     const res = await GET(req("http://localhost/api/cron"));
     const json = await res.json();
     expect(json).toHaveLength(1);
