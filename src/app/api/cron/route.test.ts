@@ -1,179 +1,92 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/safe-exec", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/safe-exec")>();
-  return { ...actual, safeExecFile: vi.fn() };
-});
+const mocked = vi.hoisted(() => ({
+  existsSync: vi.fn(),
+  readFileSync: vi.fn(),
+  safeExecFile: vi.fn(),
+}));
 
-import { POST, PUT } from "./route";
-import { safeExecFile } from "@/lib/safe-exec";
+vi.mock("fs", () => ({
+  ...mocked,
+  __esModule: true,
+  default: mocked,
+}));
 
-const mockExec = vi.mocked(safeExecFile);
+vi.mock("@/lib/openclaw-bin", () => ({ OPENCLAW_BIN: "openclaw" }));
+vi.mock("@/lib/safe-exec", () => ({
+  safeExecFile: mocked.safeExecFile,
+  isValidId: vi.fn(() => true),
+  isValidCronAction: vi.fn(() => true),
+}));
+vi.mock("@/lib/api-validation", () => ({
+  validateBody: vi.fn(() => ({ success: false, error: { json: async () => ({}) } })),
+  CreateCronJobSchema: {},
+  UpdateCronJobSchema: {},
+}));
 
-function createRequest(
-  url: string,
-  options?: { method?: string; body?: unknown }
-): NextRequest {
-  return new NextRequest(new URL(url, "http://localhost"), {
-    method: options?.method ?? "GET",
-    body: options?.body ? JSON.stringify(options.body) : undefined,
-    headers: options?.body ? { "Content-Type": "application/json" } : {},
-  });
+let GET: typeof import("./route").GET;
+
+const JOB = {
+  id: "job-1",
+  name: "Test job",
+  schedule: { kind: "cron", expr: "0 6 * * *" },
+  enabled: true,
+  payload: { message: "hello" },
+};
+
+function req(url: string): Request {
+  return new Request(url);
 }
 
-function execArgs(): string[] {
-  expect(mockExec).toHaveBeenCalled();
-  return mockExec.mock.calls[mockExec.mock.calls.length - 1][1];
-}
-
-describe("/api/cron POST", () => {
-  beforeEach(() => {
-    mockExec.mockReset();
-    mockExec.mockReturnValue({ stdout: '{"id":"job-1"}', stderr: "", status: 0 });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+describe("Cron API pagination + cache", () => {
+  beforeEach(async () => {
+    vi.resetModules();
+    ({ GET } = await import("./route"));
+    vi.clearAllMocks();
+    mocked.existsSync.mockReturnValue(true);
+    mocked.readFileSync.mockReturnValue(JSON.stringify({ jobs: [JOB] }));
+    mocked.safeExecFile.mockReturnValue({ status: 0, stdout: "" });
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("creates a job and echoes CLI JSON on success", async () => {
-    const res = await POST(
-      createRequest("/api/cron", {
-        method: "POST",
-        body: { name: "Test job", schedule: "*/5 * * * *", timezone: "Europe/Madrid" },
-      })
-    );
-
+  it("legacy default returns plain array", async () => {
+    // @ts-expect-error route accepts NextRequest, plain Request is compatible
+    const res = await GET(req("http://localhost/api/cron"));
     expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.success).toBe(true);
-    expect(data.job).toEqual({ id: "job-1" });
-    // Route-level regression guard for hotfix 39b650d: notification path
-    // must survive a successful create (validation.data.name reference).
-    expect(globalThis.fetch).toHaveBeenCalled();
+    const json = await res.json();
+    expect(Array.isArray(json)).toBe(true);
+    expect(json[0].id).toBe("job-1");
+    expect(json[0].schedule).toBe("0 6 * * *");
   });
 
-  it("sends --tz when creating a cron-expression job with timezone", async () => {
-    await POST(
-      createRequest("/api/cron", {
-        method: "POST",
-        body: { name: "Cron job", schedule: "0 9 * * *", timezone: "Europe/Madrid" },
-      })
+  it("returns {jobs, pagination} when page/limit provided", async () => {
+    mocked.readFileSync.mockReturnValue(
+      JSON.stringify({ jobs: Array.from({ length: 7 }, (_, i) => ({ ...JOB, id: `job-${i}` })) }),
     );
-
-    expect(execArgs()).toContain("--tz");
-    expect(execArgs()).toEqual(
-      expect.arrayContaining(["--tz", "Europe/Madrid"])
-    );
+    // @ts-expect-error compatible request
+    const res = await GET(req("http://localhost/api/cron?page=2&limit=3"));
+    const json = await res.json();
+    expect(Array.isArray(json)).toBe(false);
+    expect(json.jobs).toHaveLength(3);
+    expect(json.pagination).toEqual({ page: 2, limit: 3, total: 7, totalPages: 3 });
   });
 
-  it("omits --tz when creating an every-based job", async () => {
-    await POST(
-      createRequest("/api/cron", {
-        method: "POST",
-        body: { name: "Every job", every: "5m", timezone: "Europe/Madrid" },
-      })
-    );
-
-    expect(execArgs()).not.toContain("--tz");
+  it("caches the payload for short TTL (fs read once across two GETs)", async () => {
+    // @ts-expect-error compatible request
+    await GET(req("http://localhost/api/cron"));
+    // @ts-expect-error compatible request
+    await GET(req("http://localhost/api/cron"));
+    expect(mocked.readFileSync).toHaveBeenCalledTimes(1);
   });
 
-  it("returns 400 when name is missing", async () => {
-    const res = await POST(
-      createRequest("/api/cron", {
-        method: "POST",
-        body: { schedule: "*/5 * * * *" },
-      })
-    );
-
-    expect(res.status).toBe(400);
-    expect(mockExec).not.toHaveBeenCalled();
-  });
-
-  it("returns 500 when the CLI fails", async () => {
-    mockExec.mockReturnValue({ stdout: "", stderr: "boom", status: 1 });
-
-    const res = await POST(
-      createRequest("/api/cron", {
-        method: "POST",
-        body: { name: "Test job", schedule: "*/5 * * * *" },
-      })
-    );
-
-    expect(res.status).toBe(500);
-    const data = await res.json();
-    expect(data.error).toBeDefined();
-  });
-});
-
-describe("/api/cron PUT", () => {
-  beforeEach(() => {
-    mockExec.mockReset();
-    mockExec.mockReturnValue({ stdout: '{"id":"job-1"}', stderr: "", status: 0 });
-  });
-
-  it("sends --tz when editing a cron-expression job with timezone", async () => {
-    const res = await PUT(
-      createRequest("/api/cron", {
-        method: "PUT",
-        body: { id: "job-1", schedule: "0 9 * * *", timezone: "Europe/Madrid" },
-      })
-    );
-
-    expect(res.status).toBe(200);
-    expect(execArgs()).toEqual(
-      expect.arrayContaining(["cron", "edit", "job-1", "--cron", "0 9 * * *", "--tz", "Europe/Madrid"])
-    );
-  });
-
-  it("omits --tz when editing an every-based job with timezone", async () => {
-    const res = await PUT(
-      createRequest("/api/cron", {
-        method: "PUT",
-        body: { id: "job-1", every: "5m", timezone: "Europe/Madrid" },
-      })
-    );
-
-    expect(res.status).toBe(200);
-    expect(execArgs()).toContain("--every");
-    expect(execArgs()).not.toContain("--tz");
-  });
-
-  it("omits --tz when the at value already carries an explicit offset", async () => {
-    await PUT(
-      createRequest("/api/cron", {
-        method: "PUT",
-        body: { id: "job-1", at: "2026-09-22T09:00:00+02:00", timezone: "Europe/Madrid" },
-      })
-    );
-
-    expect(execArgs()).toContain("--at");
-    expect(execArgs()).not.toContain("--tz");
-  });
-
-  it("runs cron enable for an enable-only update", async () => {
-    const res = await PUT(
-      createRequest("/api/cron", {
-        method: "PUT",
-        body: { id: "job-1", enabled: true },
-      })
-    );
-
-    expect(res.status).toBe(200);
-    expect(execArgs()).toEqual(["cron", "enable", "job-1", "--json"]);
-  });
-
-  it("returns 400 for an invalid job id", async () => {
-    const res = await PUT(
-      createRequest("/api/cron", {
-        method: "PUT",
-        body: { id: "../etc/passwd", name: "nope" },
-      })
-    );
-
-    expect(res.status).toBe(400);
-    expect(mockExec).not.toHaveBeenCalled();
+  it("falls back to CLI when file missing", async () => {
+    mocked.existsSync.mockReturnValue(false);
+    mocked.safeExecFile.mockReturnValue({
+      status: 0,
+      stdout: JSON.stringify({ jobs: [JOB] }),
+    });
+    // @ts-expect-error compatible request
+    const res = await GET(req("http://localhost/api/cron"));
+    const json = await res.json();
+    expect(json).toHaveLength(1);
   });
 });

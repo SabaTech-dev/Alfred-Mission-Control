@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { createCache } from "@/lib/cache";
+import { paginate, parsePaginationParams } from "@/lib/api-pagination";
 
 const WORKSPACE = process.env.WORKSPACE_PATH || path.join(process.env.HOME || "/home/joker", ".openclaw/workspace");
 
@@ -93,17 +95,46 @@ function parseFeatureRequests(content: string): FeatureRequest[] {
   return entries;
 }
 
-export async function GET() {
-  try {
-    const learningsPath = path.join(WORKSPACE, ".learnings", "LEARNINGS.md");
-    const errorsPath = path.join(WORKSPACE, ".learnings", "ERRORS.md");
-    const frPath = path.join(WORKSPACE, ".learnings", "FEATURE_REQUESTS.md");
-    const radarPath = path.join(WORKSPACE, "docs", "tech-radar.md");
+/**
+ * Short-TTL cache (audit improvement #8): file reads + parsing run at most
+ * once per LEARNING_CACHE_TTL_MS so repeated polls do not re-read/re-parse.
+ */
+const LEARNING_CACHE_TTL_MS = 30_000;
 
-    const learningsContent = fs.existsSync(learningsPath) ? fs.readFileSync(learningsPath, "utf-8") : "";
-    const errorsContent = fs.existsSync(errorsPath) ? fs.readFileSync(errorsPath, "utf-8") : "";
-    const frContent = fs.existsSync(frPath) ? fs.readFileSync(frPath, "utf-8") : "";
-    const radarContent = fs.existsSync(radarPath) ? fs.readFileSync(radarPath, "utf-8") : "";
+function loadLearningData() {
+  const learningsPath = path.join(WORKSPACE, ".learnings", "LEARNINGS.md");
+  const errorsPath = path.join(WORKSPACE, ".learnings", "ERRORS.md");
+  const frPath = path.join(WORKSPACE, ".learnings", "FEATURE_REQUESTS.md");
+  const radarPath = path.join(WORKSPACE, "docs", "tech-radar.md");
+
+  const learningsContent = fs.existsSync(learningsPath) ? fs.readFileSync(learningsPath, "utf-8") : "";
+  const errorsContent = fs.existsSync(errorsPath) ? fs.readFileSync(errorsPath, "utf-8") : "";
+  const frContent = fs.existsSync(frPath) ? fs.readFileSync(frPath, "utf-8") : "";
+  const radarContent = fs.existsSync(radarPath) ? fs.readFileSync(radarPath, "utf-8") : "";
+  return { learningsContent, errorsContent, frContent, radarContent };
+}
+
+const learningCache = createCache({
+  ttlMs: LEARNING_CACHE_TTL_MS,
+  compute: loadLearningData,
+});
+
+/**
+ * GET /api/learning
+ *
+ * Query params:
+ * - `page` / `limit` -- optional pagination applied to the `learnings` array.
+ *   When either is provided the response includes a `pagination` block;
+ *   without them the legacy full shape is preserved.
+ *
+ * Served from a 30s in-memory cache (TTL invalidation).
+ */
+export async function GET(request?: Request) {
+  try {
+    const url = request ? new URL(request.url) : new URL("http://localhost/api/learning");
+    const { learningsContent, errorsContent, frContent, radarContent } =
+      (learningCache.get("data") as { learningsContent: string; errorsContent: string; frContent: string; radarContent: string }) ||
+      { learningsContent: "", errorsContent: "", frContent: "", radarContent: "" };
 
     const learnings = parseLearnings(learningsContent);
     const errors = parseErrors(errorsContent);
@@ -132,6 +163,21 @@ export async function GET() {
     let rMatch;
     while ((rMatch = radarRegex.exec(radarContent)) !== null) {
       radarCategories.push(rMatch[1].trim());
+    }
+
+    const hasPaging = url.searchParams.has("page") || url.searchParams.has("limit");
+    if (hasPaging) {
+      const params = parsePaginationParams(url, { limit: 50 });
+      const { items, pagination } = paginate(learnings, params);
+      return NextResponse.json({
+        learnings: items,
+        errors,
+        features,
+        radarContent,
+        radarCategories,
+        pagination,
+        stats: { learnings: learningStats, errors: errorStats, features: features.length },
+      });
     }
 
     return NextResponse.json({
