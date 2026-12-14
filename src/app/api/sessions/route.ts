@@ -3,12 +3,37 @@ import { execFile } from "child_process";
 import { promisify } from "util";
 import { withTimeout } from "@/lib/with-timeout";
 import { OPENCLAW_BIN } from "@/lib/openclaw-bin";
+import { createCache } from "@/lib/cache";
 
 const execFileAsync = promisify(execFile);
 
 // Hard ceiling for the `openclaw sessions` probe so a hung CLI cannot stall
 // the office poller (mirrors /api/live's budget).
 const SESSIONS_PROBE_TIMEOUT_MS = 5000;
+
+/**
+ * Short-TTL cache (audit): the CLI probe costs seconds; serve repeated
+ * office-poller requests from a snapshot refreshed at most once per TTL.
+ */
+const SESSIONS_CACHE_TTL_MS = 30_000;
+
+async function probeSessions() {
+  const result = await withTimeout(
+    execFileAsync(OPENCLAW_BIN, ["sessions", "--json", "--all-agents"], {
+      timeout: SESSIONS_PROBE_TIMEOUT_MS,
+      // Upstream OOM hardening: a hung CLI must die, not linger as a zombie.
+      killSignal: "SIGKILL",
+    }),
+    SESSIONS_PROBE_TIMEOUT_MS,
+    "openclaw-sessions",
+  );
+  return result.stdout;
+}
+
+const sessionsCache = createCache<string | null>({
+  ttlMs: SESSIONS_CACHE_TTL_MS,
+  compute: probeSessions,
+});
 
 interface CliSession {
   key: string;
@@ -29,18 +54,10 @@ interface CliSession {
  */
 export async function GET() {
   try {
-    const result = await withTimeout(
-      execFileAsync(OPENCLAW_BIN, ["sessions", "--json", "--all-agents"], {
-        timeout: SESSIONS_PROBE_TIMEOUT_MS,
-        // Upstream OOM hardening: a hung CLI must die, not linger as a zombie.
-        killSignal: "SIGKILL",
-      }),
-      SESSIONS_PROBE_TIMEOUT_MS,
-      "openclaw-sessions",
-    );
+    const stdout = await sessionsCache.get("sessions");
 
     // CLI output may embed warnings around the JSON payload — extract it.
-    const jsonMatch = result.stdout.match(/\{[\s\S]*\}/);
+    const jsonMatch = (stdout || "").match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       return NextResponse.json({ sessions: [], timestamp: new Date().toISOString() });
     }

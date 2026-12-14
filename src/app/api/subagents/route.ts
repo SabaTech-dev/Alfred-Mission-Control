@@ -8,6 +8,7 @@ import { safeExecFile } from '@/lib/safe-exec';
 import Database from '@/lib/sqlite-wrapper';
 import path from 'path';
 import fs from 'fs';
+import { createCache } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -162,18 +163,29 @@ function getMetrics(subagents: SubagentInfo[]): {
   };
 }
 
-export async function GET() {
-  try {
-    const result = safeExecFile(OPENCLAW_BIN, ["sessions", "--json"], {
-      timeout: 10000,
-    });
+/**
+ * Short-TTL cache (audit): the `openclaw sessions` CLI probe is the latency
+ * bottleneck (~seconds); serve repeated polls from a snapshot refreshed at
+ * most once per SUBAGENTS_CACHE_TTL_MS. In-memory only; invalidation = TTL.
+ */
+const SUBAGENTS_CACHE_TTL_MS = 30_000;
 
-    if (result.status !== 0 || !result.stdout) {
-      return NextResponse.json({ subagents: [], timeline: [] });
-    }
+const subagentsCache = createCache({
+  ttlMs: SUBAGENTS_CACHE_TTL_MS,
+  compute: buildSubagentsPayload,
+});
 
-    const data = JSON.parse(result.stdout);
-    const rawSessions: RawSession[] = data.sessions || [];
+function buildSubagentsPayload() {
+  const result = safeExecFile(OPENCLAW_BIN, ["sessions", "--json"], {
+    timeout: 10000,
+  });
+
+  if (result.status !== 0 || !result.stdout) {
+    return { subagents: [] as SubagentInfo[], timeline: [] as TimelineEvent[], metrics: getMetrics([]), timestamp: new Date().toISOString() };
+  }
+
+  const data = JSON.parse(result.stdout);
+  const rawSessions: RawSession[] = data.sessions || [];
 
     // Filter to only subagent sessions
     const subagents: SubagentInfo[] = [];
@@ -207,21 +219,27 @@ export async function GET() {
       });
     }
 
-    // Sort by most recent first
-    subagents.sort((a, b) => a.ageMs - b.ageMs);
+  // Sort by most recent first
+  subagents.sort((a, b) => a.ageMs - b.ageMs);
 
-    // Get timeline events
-    const timeline = getTimelineEvents();
+  // Get timeline events
+  const timeline = getTimelineEvents();
 
-    // Get aggregated metrics
-    const metrics = getMetrics(subagents);
+  // Get aggregated metrics
+  const metrics = getMetrics(subagents);
 
-    return NextResponse.json({
-      subagents,
-      timeline,
-      metrics,
-      timestamp: new Date().toISOString(),
-    });
+  return {
+    subagents,
+    timeline,
+    metrics,
+    timestamp: new Date().toISOString(),
+  };
+}
+
+export async function GET() {
+  try {
+    const payload = subagentsCache.get("subagents");
+    return NextResponse.json(payload);
   } catch (error) {
     console.error('[subagents] Error:', error);
     return NextResponse.json(
