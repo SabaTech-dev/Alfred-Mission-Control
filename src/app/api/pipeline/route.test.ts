@@ -6,16 +6,14 @@ const mocked = vi.hoisted(() => ({
   createOpportunity: vi.fn(),
 }));
 
-vi.mock("@/lib/pipeline-db", () => ({
-  ...mocked,
-  __esModule: true,
-}));
+vi.mock("@/lib/pipeline-db", () => mocked);
 vi.mock("@/lib/api-validation", () => ({
-  validateBody: vi.fn(() => ({ success: false, error: { json: async () => ({}) } })),
+  validateBody: vi.fn(),
   CreateOpportunitySchema: {},
 }));
 
-import { GET } from "./route";
+import { GET, POST } from "./route";
+import { validateBody } from "@/lib/api-validation";
 
 function opp(i: number, extra: Record<string, unknown> = {}) {
   return {
@@ -30,9 +28,7 @@ function opp(i: number, extra: Record<string, unknown> = {}) {
   };
 }
 
-function req(url: string): Request {
-  return new Request(url);
-}
+const req = (url: string): Request => new Request(url);
 
 describe("Pipeline API pagination + summary", () => {
   beforeEach(() => {
@@ -41,15 +37,13 @@ describe("Pipeline API pagination + summary", () => {
     mocked.getPipelineKPIs.mockReturnValue({ total_pipeline_value: 1, total_opportunities: 25 });
   });
 
-  it("returns paginated summary payload by default (<= page size, heavy fields stripped)", async () => {
+  it("returns paginated summary payload by default (heavy fields stripped)", async () => {
     const res = await GET(req("http://localhost/api/pipeline"));
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.opportunities).toHaveLength(25); // default limit
-    expect(json.pagination).toBeDefined();
-    expect(json.pagination.total).toBe(25);
+    expect(json.pagination).toEqual({ page: 1, limit: 25, total: 25, totalPages: 1 });
     expect(json.kpis).toBeDefined();
-    // summary mode strips description/notes (heavy fields)
     for (const o of json.opportunities) {
       expect(o.description).toBeUndefined();
       expect(o.notes).toBeUndefined();
@@ -100,5 +94,37 @@ describe("Pipeline API pagination + summary", () => {
     expect(json.opportunities).toEqual([]);
     expect(json.pagination.total).toBe(0);
     expect(json.kpis.total_opportunities).toBe(0);
+  });
+
+  it("POST creates an opportunity (201)", async () => {
+    (validateBody as ReturnType<typeof vi.fn>).mockReturnValueOnce({
+      success: true,
+      data: { company: "x", title: "y", value: 1 },
+    });
+    mocked.createOpportunity.mockReturnValue({ id: "new" });
+    const created = await POST(
+      new Request("http://localhost/api/pipeline", {
+        method: "POST",
+        body: JSON.stringify({ company: "x", title: "y", value: 1 }),
+      }),
+    );
+    expect(created.status).toBe(201);
+  });
+
+  it("POST returns 500 when creation fails", async () => {
+    (validateBody as ReturnType<typeof vi.fn>).mockReturnValueOnce({
+      success: true,
+      data: { company: "x", title: "y", value: 1 },
+    });
+    mocked.createOpportunity.mockImplementation(() => {
+      throw new Error("boom");
+    });
+    const res = await POST(
+      new Request("http://localhost/api/pipeline", {
+        method: "POST",
+        body: JSON.stringify({ company: "x", title: "y", value: 1 }),
+      }),
+    );
+    expect(res.status).toBe(500);
   });
 });

@@ -106,7 +106,7 @@ export async function GET(request: Request) {
 }
 
 // POST /api/skills - Install a skill
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { action, skillId, version } = body;

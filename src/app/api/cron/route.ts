@@ -131,7 +131,7 @@ function fetchCronJobsFromCLI(): Record<string, unknown>[] {
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     const rawBody = await request.json();
     const validation = validateBody(CreateCronJobSchema, rawBody);
@@ -179,7 +179,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function PUT(request: NextRequest) {
+export async function PUT(request: Request) {
   try {
     const rawBody = await request.json();
     const validation = validateBody(UpdateCronJobSchema, rawBody);
@@ -275,7 +275,7 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: NextRequest) {
+export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
