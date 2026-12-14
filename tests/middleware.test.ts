@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-import { middleware } from "../middleware";
+import { middleware, config } from "../middleware";
 import { resetAgentKeysCache } from "@/lib/agent-auth";
 import { jwtUtils } from "@/lib/jwt-utils";
 
@@ -31,6 +31,22 @@ describe("middleware auth policy", () => {
     const response = await middleware(request);
 
     expect(response.status).toBe(200);
+  });
+
+  it("excludes vendored unicode-font-resolver assets from auth matcher (audit b7cc4088 #4)", async () => {
+    // Next anchors the matcher at the path start; mirror that here.
+    const matcher = new RegExp("^" + (config.matcher as string[])[0]);
+    for (const path of [
+      "/unicode-font-resolver/font-meta/emoji-7.json",
+      "/unicode-font-resolver/codepoint-index/plane1/1f600-1f6ff.json",
+      "/unicode-font-resolver/font-files/emoji-7/sans-serif.normal.400.woff",
+      "/unicode-font-resolver/codepoint-index/plane0/latin.json",
+    ]) {
+      expect(matcher.test(path)).toBe(false);
+    }
+    // guard: protected routes must still be matched
+    expect(matcher.test("/api/git")).toBe(true);
+    expect(matcher.test("/office")).toBe(true);
   });
 
   it("blocks non-whitelisted auth-like routes", async () => {
