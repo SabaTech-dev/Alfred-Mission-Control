@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { middleware, config } from "../middleware";
 import { resetAgentKeysCache } from "@/lib/agent-auth";
 import { jwtUtils } from "@/lib/jwt-utils";
+import * as roleAccess from "@/lib/role-based-access";
 
 const previousAgentKeys = process.env.OPENCLAW_AGENT_KEYS;
 const AUTH_TOKEN = "browser-session-token";
@@ -178,5 +179,132 @@ describe("middleware auth policy", () => {
       new NextRequest(new URL("http://localhost/api/health/detail"))
     );
     expect(detail.status).toBe(401);
+  });
+});
+
+// --- Coverage additions (card 3a6b72cc, 16-dic): startup validation + admin-route branches ---
+
+describe("middleware startup validation", () => {
+  it("throws at import time when JWT_SECRET is missing (lines 11-14)", async () => {
+    const prevSecret = process.env.JWT_SECRET;
+    delete process.env.JWT_SECRET;
+    vi.resetModules();
+    await expect(import("../middleware")).rejects.toThrow(
+      /JWT_SECRET not configured/
+    );
+    if (prevSecret !== undefined) {
+      process.env.JWT_SECRET = prevSecret;
+    } else {
+      process.env.JWT_SECRET = "x".repeat(48);
+    }
+    vi.resetModules();
+    await import("../middleware");
+  });
+
+  it("accepts a JWT_SECRET of exactly 32 characters", async () => {
+    const prevSecret = process.env.JWT_SECRET;
+    process.env.JWT_SECRET = "a".repeat(32);
+    vi.resetModules();
+    await expect(import("../middleware")).resolves.toBeTruthy();
+    if (prevSecret !== undefined) {
+      process.env.JWT_SECRET = prevSecret;
+    } else {
+      process.env.JWT_SECRET = "x".repeat(48);
+    }
+    vi.resetModules();
+    await import("../middleware");
+  });
+});
+
+describe("middleware admin-route branches", () => {
+  beforeEach(() => {
+    vi.spyOn(jwtUtils, "isValidToken").mockResolvedValue(true);
+    vi.spyOn(roleAccess, "isAdminRoute").mockImplementation(
+      (pathname: string) =>
+        pathname === "/admin" || pathname === "/api/admin-secret"
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("redirects non-admin sessions on admin pages to /forbidden", async () => {
+    vi.spyOn(roleAccess, "isAdminFromToken").mockResolvedValue(false);
+    const request = new NextRequest(new URL("http://localhost/admin"), {
+      headers: { Authorization: `Bearer ${AUTH_TOKEN}` },
+    });
+
+    const response = await middleware(request);
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toContain("/forbidden");
+  });
+
+  it("returns 403 JSON for non-admin sessions on admin APIs", async () => {
+    vi.spyOn(roleAccess, "isAdminFromToken").mockResolvedValue(false);
+    const request = new NextRequest(new URL("http://localhost/api/admin-secret"), {
+      headers: { Authorization: `Bearer ${AUTH_TOKEN}` },
+    });
+
+    const response = await middleware(request);
+    const data = await response.json();
+    expect(response.status).toBe(403);
+    expect(data.error).toBe("Forbidden");
+    expect(data.message).toBe("Admin access required");
+  });
+
+  it("returns 403 JSON when admin route has no extractable token", async () => {
+    const tokenSpy = vi
+      .spyOn(jwtUtils, "getTokenFromRequest")
+      .mockReturnValue(null);
+    vi.spyOn(roleAccess, "isAdminFromToken").mockResolvedValue(true);
+    // Authenticated session (isValidToken mocked true) but no extractable token
+    // at the admin gate (getTokenFromRequest spied to null).
+    const request = new NextRequest(new URL("http://localhost/admin"), {
+      headers: { Authorization: `Bearer ${AUTH_TOKEN}` },
+    });
+
+    const response = await middleware(request);
+    const data = await response.json();
+    expect(response.status).toBe(403);
+    expect(data.error).toBe("Forbidden");
+    tokenSpy.mockRestore();
+  });
+
+  it("allows admin sessions through admin pages", async () => {
+    vi.spyOn(roleAccess, "isAdminFromToken").mockResolvedValue(true);
+    const request = new NextRequest(new URL("http://localhost/admin"), {
+      headers: { Authorization: `Bearer ${AUTH_TOKEN}` },
+    });
+
+    const response = await middleware(request);
+    expect(response.status).toBe(200);
+  });
+});
+
+describe("middleware page-route branches", () => {
+  beforeEach(() => {
+    vi.spyOn(jwtUtils, "isValidToken").mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("allows the /login page without auth", async () => {
+    const response = await middleware(
+      new NextRequest(new URL("http://localhost/login"))
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("redirects unauthenticated page requests to /login preserving the origin path", async () => {
+    const response = await middleware(
+      new NextRequest(new URL("http://localhost/office"))
+    );
+    expect(response.status).toBe(307);
+    const location = new URL(response.headers.get("location") || "");
+    expect(location.pathname).toBe("/login");
+    expect(location.searchParams.get("from")).toBe("/office");
   });
 });
