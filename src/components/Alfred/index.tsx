@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Cpu, HardDrive, Activity,  Wifi, WifiOff } from "lucide-react";
-import { useSharedResource } from "@/hooks/useSharedResource";
+import { Cpu, HardDrive, Activity,  Wifi, WifiOff, AlertTriangle, RefreshCw } from "lucide-react";
+import { useSharedResource, refreshSharedResource } from "@/hooks/useSharedResource";
 
 export { Dock } from "./Dock";
 export { TopBar } from "./TopBar";
@@ -65,7 +65,7 @@ export function StatusBar() {
   const [now, setNow] = useState<Date | null>(null);
   // Shared polling loop with backoff (see useSharedResource) replaces the
   // per-component fetch that flooded the console on 6+ views (b7cc4088).
-  const { data: systemData } = useSharedResource<SystemMonitorData>(
+  const { data: systemData, error: systemError } = useSharedResource<SystemMonitorData>(
     "/api/system/monitor"
   );
 
@@ -104,6 +104,27 @@ export function StatusBar() {
       <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
         <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>Mission Control</span>
         <span style={{ opacity: 0.3 }}>|</span>
+
+        {/* Error state: visible inline message + retry instead of silently hidden metrics */}
+        {systemError && !systemData && (
+          <span data-testid="statusbar-error" style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--error)" }}>
+            <AlertTriangle style={{ width: "14px", height: "14px" }} />
+            <span>Failed to load system metrics</span>
+            <button
+              onClick={() => { void refreshSharedResource("/api/system/monitor"); }}
+              title="Retry"
+              style={{
+                display: "flex", alignItems: "center", gap: "4px",
+                border: "1px solid var(--border)", borderRadius: "6px",
+                backgroundColor: "transparent", color: "var(--text-secondary)",
+                cursor: "pointer", padding: "2px 8px", fontSize: "11px",
+              }}
+            >
+              <RefreshCw style={{ width: "12px", height: "12px" }} />
+              Retry
+            </button>
+          </span>
+        )}
         
         {/* CPU */}
         {systemData && (

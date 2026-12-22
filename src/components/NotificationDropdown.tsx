@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Bell, CheckCheck, Trash2 } from "lucide-react";
+import { Bell, CheckCheck, Trash2, AlertTriangle, RefreshCw } from "lucide-react";
 
 import { NotificationItem, Notification } from "@/components/NotificationItem";
 import { authFetch } from "@/lib/auth-fetch";
@@ -29,13 +29,13 @@ export function NotificationDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   // Shared polling loop with backoff (see useSharedResource) replaces the
   // per-component fetch that flooded the console on 6+ views (b7cc4088).
-  const { data } = useSharedResource<{
+  const { data, error } = useSharedResource<{
     notifications: Notification[];
     unreadCount: number;
   }>("/api/notifications");
   const notifications = data?.notifications ?? [];
   const unreadCount = data?.unreadCount ?? 0;
-  const loading = !data;
+  const loading = !data && !error;
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const markAsRead = async (id: string) => {
@@ -168,6 +168,31 @@ export function NotificationDropdown() {
             {loading && notifications.length === 0 && (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 20px", color: "var(--text-muted)" }}>
                 Loading...
+              </div>
+            )}
+            {error && !data && (
+              <div
+                data-testid="notifications-error"
+                style={{
+                  display: "flex", flexDirection: "column", alignItems: "center",
+                  justifyContent: "center", padding: "40px 20px", color: "var(--error)", textAlign: "center", gap: "10px",
+                }}
+              >
+                <AlertTriangle size={32} style={{ opacity: 0.7 }} />
+                <p style={{ fontSize: "14px" }}>Failed to load notifications</p>
+                <button
+                  onClick={() => { void refreshSharedResource("/api/notifications"); }}
+                  title="Retry"
+                  style={{
+                    display: "flex", alignItems: "center", gap: "6px",
+                    border: "1px solid var(--border)", borderRadius: "8px",
+                    backgroundColor: "transparent", color: "var(--text-secondary)",
+                    cursor: "pointer", padding: "6px 12px", fontSize: "12px",
+                  }}
+                >
+                  <RefreshCw size={14} />
+                  Retry
+                </button>
               </div>
             )}
             {!loading && notifications.length === 0 && (
