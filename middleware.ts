@@ -212,6 +212,6 @@ export const config = {
   // F-C: exclude only real static asset suffixes, not any path containing a dot
   // (the old `.*\..*` matcher would have left future dotted paths unguarded).
   matcher: [
-    "/((?!_next/static|_next/image|_next/webpack|favicon\\.ico|.*\\.(?:js|css|mjs|map|ico|png|jpe?g|gif|svg|webp|avif|bmp|woff2?|ttf|otf|eot|txt|xml|wasm|mp4|webm|mp3|ogg|pdf)$).*)",
+    "/((?!_next/static|_next/image|_next/webpack|unicode-font-resolver(?:/.*)?|favicon\\.ico|.*\\.(?:js|css|mjs|map|ico|png|jpe?g|gif|svg|webp|avif|bmp|woff2?|ttf|otf|eot|txt|xml|wasm|mp4|webm|mp3|ogg|pdf)$).*)",
   ],
 };
