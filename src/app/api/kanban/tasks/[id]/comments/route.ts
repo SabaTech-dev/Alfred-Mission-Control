@@ -12,6 +12,7 @@ import {
   normalizeStructuredCommentPayload,
 } from "@/lib/kanban-comments";
 import { requireAgentOrSessionAuth } from "@/lib/auth-helpers";
+import { getClientIp } from "@/lib/rate-limiter";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +33,6 @@ function parseLimit(raw: string | null): number {
   return Math.min(parsed, 200);
 }
 
-function getClientIp(request: NextRequest): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    || request.headers.get("x-real-ip")
-    || "unknown";
-}
 
 export async function GET(request: NextRequest, { params }: RouteParams) {
   const authResult = await requireAgentOrSessionAuth(request);
