@@ -80,7 +80,7 @@ export async function requireAuth(request: NextRequest): Promise<AuthResult> {
 export async function requireAgentOrSessionAuth(
   request: NextRequest
 ): Promise<AgentOrSessionAuthResult> {
-  const agentId = validateAgentAuth(request);
+  const agentId = await validateAgentAuth(request);
   if (agentId) {
     return {
       authorized: true,

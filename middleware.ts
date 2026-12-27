@@ -131,7 +131,7 @@ export async function middleware(request: NextRequest) {
 
   // Agent-only API routes must use explicit agent credentials
   if (matchesPrefix(pathname, AGENT_ONLY_API_PREFIXES)) {
-    const agentId = validateAgentAuth(request);
+    const agentId = await validateAgentAuth(request);
 
     if (!agentId) {
       return NextResponse.json(
@@ -148,7 +148,7 @@ export async function middleware(request: NextRequest) {
 
   // Kanban agent endpoints allow either agent headers or authenticated session
   if (matchesPrefix(pathname, AGENT_OR_SESSION_API_PREFIXES)) {
-    const agentId = validateAgentAuth(request);
+    const agentId = await validateAgentAuth(request);
     if (agentId) {
       return NextResponse.next();
     }

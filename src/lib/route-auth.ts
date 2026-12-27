@@ -9,7 +9,7 @@ import { jwtUtils } from "@/lib/jwt-utils";
 export async function requireAgentAuth(
   request: NextRequest
 ): Promise<NextResponse | null> {
-  const agentId = validateAgentAuth(request);
+  const agentId = await validateAgentAuth(request);
 
   if (!agentId) {
     return NextResponse.json(
@@ -51,7 +51,7 @@ export async function requireAgentOrSessionAuth(
   request: NextRequest
 ): Promise<NextResponse | null> {
   // Try agent auth first
-  const agentId = validateAgentAuth(request);
+  const agentId = await validateAgentAuth(request);
   if (agentId) {
     return null; // Agent auth succeeded
   }

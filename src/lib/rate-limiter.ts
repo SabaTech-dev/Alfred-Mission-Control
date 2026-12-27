@@ -102,6 +102,11 @@ export class RateLimiter {
     this.attempts.delete(key);
   }
 
+  /** Wipe every tracked key (admin/test hook — AMC-S2). */
+  clearAll(): void {
+    this.attempts.clear();
+  }
+
   /**
    * Get the option bag for creating a 429 response (for the Retry-After header).
    */
@@ -262,4 +267,9 @@ export function getClientIp(request: NextRequest): string {
   // client header can influence (AMC-S1: prevents XFF-spoofed lockout of
   // other keys). See deploy note above about setting TRUSTED_PROXIES.
   return "direct-unproxied";
+}
+
+/** Test/admin hook: wipe every tracked key (AMC-S2 resetAgentKeyRateLimiter). */
+export function clearAllLimiterKeys(limiter: RateLimiter): void {
+  limiter.clearAll();
 }

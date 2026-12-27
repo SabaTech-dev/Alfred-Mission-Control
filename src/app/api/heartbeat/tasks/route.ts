@@ -30,7 +30,7 @@ interface TaskResponse {
  * Priority order: in_progress first, then backlog (by priority desc), then review
  */
 export async function GET(request: NextRequest) {
-  const authResult = requireAgentAuth(request);
+  const authResult = await requireAgentAuth(request);
   if (authResult instanceof NextResponse) {
     return authResult;
   }
