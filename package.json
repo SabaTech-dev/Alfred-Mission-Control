@@ -109,7 +109,8 @@
       "js-yaml": "^4.3.2",
       "cross-spawn": "^7.1.1",
       "postcss-selector-parser": "6.1.6",
-      "domutils": "^4.1.0"
+      "domutils": "^4.1.0",
+      "semver": "7.8.6"
     }
   }
 }
