@@ -21,7 +21,7 @@
 import Database from "@/lib/sqlite-wrapper";
 import path from "path";
 import fs from "fs";
-import { initSchema } from "./kanban/kanban-schema";
+import { initSchema, AUDIT_LOG_TRIGGERS } from "./kanban/kanban-schema";
 
 // ============================================================================
 // Database Singleton
@@ -101,6 +101,15 @@ export function clearAllDataForTesting(): void {
   db.exec("DELETE FROM agent_identities");
   db.exec("DELETE FROM operations_journal");
   db.exec("DELETE FROM task_comments");
+
+  // audit_log is append-only in production; reset drops the triggers, clears
+  // rows and restores them.
+  db.exec(`
+    DROP TRIGGER IF EXISTS audit_log_no_update;
+    DROP TRIGGER IF EXISTS audit_log_no_delete;
+    DELETE FROM audit_log;
+  `);
+  db.exec(AUDIT_LOG_TRIGGERS);
 
   // Re-seed default columns (use INSERT OR IGNORE to handle existing columns)
   const defaultColumns = [

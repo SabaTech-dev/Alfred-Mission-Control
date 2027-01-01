@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getColumn, updateColumn, deleteColumn, type UpdateColumnInput } from "@/lib/kanban-db";
+import { auditLogFromRequest } from "@/lib/audit-log";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +93,13 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       );
     }
 
+    await auditLogFromRequest(request, {
+      action: "kanban.column.update",
+      resource: "kanban_column",
+      resourceId: id,
+      detail: { ...body },
+    });
+
     return NextResponse.json({ column });
   } catch (error) {
     console.error("Failed to update column:", error);
@@ -125,6 +133,12 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
         { status: 404 }
       );
     }
+
+    await auditLogFromRequest(request, {
+      action: "kanban.column.delete",
+      resource: "kanban_column",
+      resourceId: id,
+    });
 
     return NextResponse.json({ success: true, deleted: id });
   } catch (error) {

@@ -309,5 +309,23 @@ describe("/api/kanban/tasks", () => {
         expect(data.task.priority).toBe(priority);
       }
     });
+
+    it("records an append-only audit_log entry for the mutation (R-AMC-7)", async () => {
+      const request = createMockRequest("/api/kanban/tasks", {
+        method: "POST",
+        body: { title: "Audited task" },
+      });
+      const response = await POST(request);
+      const data = await response!.json();
+
+      expect(response!.status).toBe(201);
+
+      const { listAuditLog } = await import("@/lib/audit-log");
+      const rows = listAuditLog({ action: "kanban.task.create" });
+      expect(rows).toHaveLength(1);
+      expect(rows[0].resource).toBe("kanban_task");
+      expect(rows[0].resourceId).toBe(data.task.id);
+      expect(rows[0].actorType).toBe("session");
+    });
   });
 });
