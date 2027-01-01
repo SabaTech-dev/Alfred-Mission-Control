@@ -22,6 +22,18 @@ import {
 export async function fetchWithTimeout(url: string, options?: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  // Honor a caller-provided signal (e.g. unmount aborts): aborting the caller
+  // signal must abort this request too, not be silently overwritten.
+  let externalUnbind: (() => void) | undefined;
+  const external = options?.signal;
+  if (external) {
+    if (external.aborted) controller.abort();
+    else {
+      const onExternalAbort = () => controller.abort();
+      external.addEventListener("abort", onExternalAbort);
+      externalUnbind = () => external.removeEventListener("abort", onExternalAbort);
+    }
+  }
 
   try {
     const response = await fetch(url, {
@@ -32,6 +44,7 @@ export async function fetchWithTimeout(url: string, options?: RequestInit): Prom
     return response;
   } finally {
     clearTimeout(timeoutId);
+    externalUnbind?.();
   }
 }
 

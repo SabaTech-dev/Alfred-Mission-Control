@@ -54,6 +54,12 @@ export function useOfficePolling(options: UseOfficePollingOptions = {}): UseOffi
     let isMounted = true;
     let configInterval: NodeJS.Timeout | null = null;
     let statusInterval: NodeJS.Timeout | null = null;
+    // Abort in-flight polls on unmount: navigating away mid-fetch rejects with
+    // a TypeError that used to surface as "Failed to refresh
+    // statuses/visitors" on the NEXT page's console (QA 14-dic, card
+    // 41359f13 hallazgo 3 — the error was attributed to pipeline-governance
+    // because it fired during navigation away from /office).
+    let statusAbort: AbortController | null = null;
 
     console.log("[office] useOfficePolling mounted", {
       hasInitialAgents,
@@ -176,8 +182,12 @@ export function useOfficePolling(options: UseOfficePollingOptions = {}): UseOffi
 
     const fetchStatusesAndVisitors = async () => {
       if (!isMounted) return;
+      const controller = new AbortController();
+      statusAbort = controller;
       try {
+        if (controller.signal.aborted || !isMounted) return;
         const statusMap = await fetchAgentStatuses();
+        if (controller.signal.aborted || !isMounted) return;
         setAgentStates((prev) => {
           const next: Record<string, AgentState> = { ...prev };
           statusMap.forEach((statusInfo, agentId) => {
@@ -198,9 +208,13 @@ export function useOfficePolling(options: UseOfficePollingOptions = {}): UseOffi
           return next;
         });
 
-        const res = await fetchWithTimeout("/api/sessions");
+        if (controller.signal.aborted || !isMounted) return;
+        const res = await fetchWithTimeout("/api/sessions", {
+          signal: controller.signal,
+        });
         if (!res.ok || !isMounted) return;
         const data = await res.json();
+        if (controller.signal.aborted || !isMounted) return;
         const sessions = data.sessions || [];
         const visitorsById = new Map<string, Visitor>();
         sessions
@@ -232,8 +246,10 @@ export function useOfficePolling(options: UseOfficePollingOptions = {}): UseOffi
         const isAbortError = error instanceof DOMException
           ? error.name === "AbortError"
           : (error as Error)?.message?.includes("abort");
-        if (isAbortError) return;
+        if (isAbortError || !isMounted) return;
         console.error("Failed to refresh statuses/visitors:", error);
+      } finally {
+        if (statusAbort === controller) statusAbort = null;
       }
     };
 
@@ -249,6 +265,7 @@ export function useOfficePolling(options: UseOfficePollingOptions = {}): UseOffi
 
     return () => {
       isMounted = false;
+      statusAbort?.abort();
       if (statusInterval) clearInterval(statusInterval);
       if (configInterval) clearInterval(configInterval);
     };

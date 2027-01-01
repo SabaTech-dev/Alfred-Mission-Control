@@ -66,24 +66,38 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const rafFirstRef = useRef<number | null>(null);
+  const rafSecondRef = useRef<number | null>(null);
+
   useEffect(() => {
     if (mountedRef.current) return;
     mountedRef.current = true;
-    
+
     if (!initRef.current) {
       initRef.current = true;
       const detected = detectLocale();
-      // Schedule locale switch after hydration completes.
-      // requestAnimationFrame fires after React hydration but before paint,
-      // which still triggers a hydration mismatch warning.
-      // Using setTimeout(0) defers past the hydration comparison.
-      setTimeout(() => {
-        if (detected !== locale) {
-          setLocaleState(detected);
-        }
-        setHydrated(true);
-      }, 0);
+      // Defer the locale switch until AFTER the hydration commit has painted.
+      // A macrotask (setTimeout 0) can interleave between hydration commits of
+      // concurrently-rendered boundaries and re-render text mid-hydration,
+      // producing React error #418 (text mismatch) on every i18n-driven view
+      // when the detected locale differs from the SSR locale — observed 43/45
+      // views in the 14-dic E2E run (card 41359f13) under an es-ES stealth
+      // fingerprint. Double requestAnimationFrame fires only after the first
+      // post-hydration paint, when the tree is fully hydrated.
+      rafFirstRef.current = requestAnimationFrame(() => {
+        rafSecondRef.current = requestAnimationFrame(() => {
+          if (detected !== locale) {
+            setLocaleState(detected);
+          }
+          setHydrated(true);
+        });
+      });
     }
+
+    return () => {
+      if (rafFirstRef.current !== null) cancelAnimationFrame(rafFirstRef.current);
+      if (rafSecondRef.current !== null) cancelAnimationFrame(rafSecondRef.current);
+    };
   }, [locale]);
 
   useEffect(() => {

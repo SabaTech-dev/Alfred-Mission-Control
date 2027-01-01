@@ -155,6 +155,7 @@ export function KanbanColumn({
       {/* Add Task Button */}
       <div className="p-3 pt-0">
         <button
+          data-testid={"kanban-add-task-" + column.id}
           onClick={() => onAddTask(column.id)}
           className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium transition-colors"
           style={{
