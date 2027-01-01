@@ -35,17 +35,28 @@ vi.mock("fs/promises", () => ({
 
 // rateLimiter is exercised by POST; default to "always allowed" so the POST
 // happy path can be tested without nosy into the limiter's internals.
+const isAllowedMock = vi.fn((..._args: unknown[]) => ({
+  allowed: true,
+  remaining: 9,
+  resetIn: 0,
+}));
+const getClientIpMock = vi.fn((..._args: unknown[]) => "198.51.100.7");
+
 vi.mock("@/lib/rate-limiter", () => ({
   rateLimiter: {
-    isAllowed: () => ({ allowed: true, remaining: 9, resetIn: 0 }),
+    isAllowed: (...args: unknown[]) => isAllowedMock(...args),
   },
+  getClientIp: (...args: unknown[]) => getClientIpMock(...args),
 }));
 
-function makeRequest(url: string, init?: { body?: unknown; method?: string }): Request {
+function makeRequest(
+  url: string,
+  init?: { body?: unknown; method?: string; headers?: Record<string, string> },
+): Request {
   const req = new Request(url, {
     method: init?.method ?? "GET",
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
   return req;
 }
@@ -55,9 +66,15 @@ async function callGet(url = "http://localhost/api/notifications") {
   return route.GET(makeRequest(url) as Parameters<typeof route.GET>[0]);
 }
 
-async function callPost(body: unknown, url = "http://localhost/api/notifications") {
+async function callPost(
+  body: unknown,
+  url = "http://localhost/api/notifications",
+  headers?: Record<string, string>,
+) {
   const route = await import("./route");
-  return route.POST(makeRequest(url, { body, method: "POST" }) as Parameters<typeof route.POST>[0]);
+  return route.POST(
+    makeRequest(url, { body, method: "POST", headers }) as Parameters<typeof route.POST>[0],
+  );
 }
 
 async function callPatch(body: unknown) {
@@ -185,6 +202,30 @@ describe("/api/notifications POST", () => {
     const written = JSON.parse((writeFileMock.mock.calls[0] as unknown[])[1] as string);
     expect(written).toHaveLength(100);
     expect(written[0].title).toBe("New");
+  });
+});
+
+describe("/api/notifications POST rate-limit key (F-AMC-8a)", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.clearAllMocks();
+    accessMock.mockResolvedValue(undefined);
+    readFileMock.mockResolvedValue("[]");
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("keys the rate limiter by getClientIp(), never by a raw XFF hop", async () => {
+    await callPost(
+      { title: "T", message: "m" },
+      "http://localhost/api/notifications",
+      { "x-forwarded-for": "1.2.3.4" },
+    );
+
+    expect(isAllowedMock).toHaveBeenCalledWith("198.51.100.7");
+    expect(isAllowedMock).not.toHaveBeenCalledWith("1.2.3.4");
   });
 });
 

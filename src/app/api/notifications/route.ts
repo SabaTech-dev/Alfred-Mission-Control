@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
-import { rateLimiter } from '@/lib/rate-limiter';
+import { rateLimiter, getClientIp } from '@/lib/rate-limiter';
 
 export const dynamic = "force-dynamic";
 
@@ -77,8 +77,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  const clientIp = forwardedFor ? forwardedFor.split(',')[0].trim() : 'unknown';
+  const clientIp = getClientIp(request);
 
   const { allowed, remaining, resetIn } = rateLimiter.isAllowed(clientIp);
 
