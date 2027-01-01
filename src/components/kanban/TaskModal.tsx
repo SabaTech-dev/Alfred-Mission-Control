@@ -147,7 +147,7 @@ export function TaskModal({
             <label className="block text-sm font-medium mb-2" style={LABEL_STYLE}>
               {t("kanban.taskModal.titleLabel")}
             </label>
-            <input type="text" value={title}
+            <input type="text" value={title} data-testid="kanban-task-title"
               onChange={(e) => { setTitle(e.target.value); if (error) setError(null); }}
               placeholder={t("kanban.taskModal.titlePlaceholder")}
               className="w-full rounded-lg border px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-offset-0"
@@ -241,7 +241,7 @@ export function TaskModal({
                 style={{ color: "var(--text-muted)", backgroundColor: "transparent" }}>
                 {t("common.cancel")}
               </button>
-              <button type="submit" disabled={isSaving}
+              <button type="submit" disabled={isSaving} data-testid="kanban-task-submit"
                 className="rounded-lg px-4 py-2 text-sm font-bold transition-all disabled:opacity-50"
                 style={{ backgroundColor: "var(--accent)", color: "white", cursor: isSaving ? "not-allowed" : "pointer" }}>
                 {isSaving ? t("kanban.taskModal.saving") : editingTask ? t("kanban.taskModal.update") : t("kanban.taskModal.create")}
