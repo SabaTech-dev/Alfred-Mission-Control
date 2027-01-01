@@ -21,6 +21,10 @@ export interface AgentAuthResult {
 // Agent Key Management
 // ============================================================================
 
+// Dummy key compared for unknown agent IDs so unknown ids take the same
+// constant-time comparison path as known ids (no timing oracle).
+const DUMMY_KEY = "0".repeat(64);
+
 // Parse agent keys from environment (memoized)
 let _agentKeys: Map<string, string> | null = null;
 
@@ -105,9 +109,9 @@ export function validateAgentAuth(request: NextRequest): string | null {
   }
 
   const keys = getAgentKeys();
-  const expectedKey = keys.get(agentId);
+  const expectedKey = keys.get(agentId) ?? DUMMY_KEY;
 
-  if (!expectedKey || !constantTimeEqual(agentKey, expectedKey)) {
+  if (!keys.has(agentId) || !constantTimeEqual(agentKey, expectedKey)) {
     return null;
   }
 

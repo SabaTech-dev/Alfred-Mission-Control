@@ -8,6 +8,7 @@ import {
 import { emitKanbanTaskCreated } from "@/lib/runtime-events";
 import { requireAgentOrSessionAuth } from "@/lib/auth-helpers";
 import { validateBody, CreateTaskSchema } from "@/lib/api-validation";
+import { auditLogFromRequest } from "@/lib/audit-log";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,13 @@ export async function POST(request: NextRequest) {
       projectId: projectId ?? null,
       domain,
       createdBy,
+    });
+
+    await auditLogFromRequest(request, {
+      action: "kanban.task.create",
+      resource: "kanban_task",
+      resourceId: task.id,
+      detail: { title: task.title, status: task.status, priority: task.priority },
     });
 
     emitKanbanTaskCreated(

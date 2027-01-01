@@ -14,6 +14,7 @@ import {
 import { emitKanbanTaskUpdated, emitKanbanTaskDeleted } from "@/lib/runtime-events";
 import { requireAgentOrSessionAuth } from "@/lib/auth-helpers";
 import { validateBody, UpdateTaskSchema } from "@/lib/api-validation";
+import { auditLogFromRequest } from "@/lib/audit-log";
 
 export const dynamic = "force-dynamic";
 
@@ -143,6 +144,13 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     if (body.projectId !== undefined) changes.projectId = body.projectId;
     if (body.archived !== undefined) changes.archived = body.archived;
 
+    await auditLogFromRequest(request, {
+      action: "kanban.task.update",
+      resource: "kanban_task",
+      resourceId: task.id,
+      detail: changes,
+    });
+
     emitKanbanTaskUpdated(task.id, task.title, changes);
 
     return NextResponse.json({ task });
@@ -194,6 +202,13 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
         { status: 404 }
       );
     }
+
+    await auditLogFromRequest(request, {
+      action: "kanban.task.delete",
+      resource: "kanban_task",
+      resourceId: id,
+      detail: { title: taskTitle },
+    });
 
     // Emit real-time event
     emitKanbanTaskDeleted(id, taskTitle);

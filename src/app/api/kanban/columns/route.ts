@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getColumns, createColumn, type CreateColumnInput } from "@/lib/kanban-db";
+import { auditLogFromRequest } from "@/lib/audit-log";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,13 @@ export async function POST(request: NextRequest) {
       name: body.name,
       color: body.color,
       limit: body.limit,
+    });
+
+    await auditLogFromRequest(request, {
+      action: "kanban.column.create",
+      resource: "kanban_column",
+      resourceId: column.id,
+      detail: { name: column.name, color: column.color, limit: column.limit },
     });
 
     return NextResponse.json({ column }, { status: 201 });

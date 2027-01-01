@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { moveTask, getTask } from "@/lib/kanban-db";
 import { emitKanbanTaskMoved } from "@/lib/runtime-events";
 import { requireAgentOrSessionAuth } from "@/lib/auth-helpers";
+import { auditLogFromRequest } from "@/lib/audit-log";
 import {
   updateOpportunity,
   listOpportunities 
@@ -74,6 +75,13 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         { status: 404 }
       );
     }
+
+    await auditLogFromRequest(request, {
+      action: "kanban.task.move",
+      resource: "kanban_task",
+      resourceId: id,
+      detail: { from: fromColumn ?? null, to: body.targetColumnId },
+    });
 
     // Emit real-time event if column actually changed
     if (fromColumn && fromColumn !== body.targetColumnId) {

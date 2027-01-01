@@ -6,6 +6,24 @@
 import type Database from "@/lib/sqlite-wrapper";
 
 /**
+ * Append-only enforcement for audit_log: UPDATE and DELETE abort.
+ * Exported so test reset can drop the triggers, clear rows and restore them.
+ */
+export const AUDIT_LOG_TRIGGERS = `
+  CREATE TRIGGER IF NOT EXISTS audit_log_no_update
+  BEFORE UPDATE ON audit_log
+  BEGIN
+    SELECT RAISE(ABORT, 'audit_log is append-only');
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS audit_log_no_delete
+  BEFORE DELETE ON audit_log
+  BEGIN
+    SELECT RAISE(ABORT, 'audit_log is append-only');
+  END;
+`;
+
+/**
  * Initialize database schema and run all migrations.
  * Called once by getDb() when the singleton is first created.
  */
@@ -74,6 +92,23 @@ export function initSchema(db: Database): void {
     CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status);
     CREATE INDEX IF NOT EXISTS idx_operations_journal_date ON operations_journal(date);
   `);
+
+  // Audit log (R-AMC-7): append-only trail of kanban/admin mutations.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS audit_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ts TEXT NOT NULL,
+      actor_id TEXT,
+      actor_type TEXT NOT NULL DEFAULT 'system' CHECK (actor_type IN ('agent','session','system')),
+      action TEXT NOT NULL,
+      resource TEXT NOT NULL,
+      resource_id TEXT,
+      detail_json TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_audit_log_ts ON audit_log(ts DESC);
+  `);
+  db.exec(AUDIT_LOG_TRIGGERS);
 
   // Idempotent migration: Add project_id column to kanban_tasks
   const projectColumnExists = db
