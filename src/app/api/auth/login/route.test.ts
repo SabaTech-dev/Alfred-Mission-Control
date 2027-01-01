@@ -23,14 +23,17 @@ describe("POST /api/auth/login rate limiting", () => {
   });
 
   function makeRequest(body: unknown, ip = "203.0.113.50") {
-    return new NextRequest(new URL("http://localhost/api/auth/login"), {
+    const req = new NextRequest(new URL("http://localhost/api/auth/login"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-forwarded-for": ip,
       },
       body: JSON.stringify(body),
     });
+    // AMC-S1: getClientIp() usa la remote address del socket (req.ip en el
+    // runtime Next), no XFF sin proxy confiado. Simular el socket remote.
+    Object.defineProperty(req, "ip", { value: ip, configurable: true });
+    return req;
   }
 
   it("returns 429 after max failed attempts for the same IP", async () => {
