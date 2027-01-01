@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { validateAgentAuth } from "@/lib/agent-auth";
+import { validateAgentAuth, agentHasScope } from "@/lib/agent-auth";
 import { jwtUtils } from "@/lib/jwt-utils";
 import { isAdminRoute, isAdminFromToken } from "@/lib/role-based-access";
 
@@ -28,6 +28,22 @@ const PUBLIC_API_ROUTES = new Set([
   "/api/health",
 ]);
 
+
+// F-AMC-4: critical prefixes are default-deny for agent keys. The agent must
+// hold the named scope in AGENT_KEY_SCOPES; browser sessions are unaffected.
+const AGENT_SCOPED_PREFIXES: Array<{ prefix: string; scope: string }> = [
+  { prefix: "/api/terminal", scope: "terminal" },
+  { prefix: "/api/files", scope: "files" },
+  { prefix: "/api/gateway", scope: "gateway" },
+  { prefix: "/api/openclaw", scope: "gateway" },
+];
+
+function requiredAgentScope(pathname: string): string | null {
+  const match = AGENT_SCOPED_PREFIXES.find(({ prefix }) =>
+    matchesPrefix(pathname, [prefix])
+  );
+  return match ? match.scope : null;
+}
 
 // API routes requiring agent credentials ONLY (no browser session).
 // Keep this list narrow and specific: several dashboard pages call the
@@ -148,6 +164,16 @@ export async function middleware(request: NextRequest) {
   if (matchesPrefix(pathname, AGENT_OR_SESSION_API_PREFIXES)) {
     const agentId = validateAgentAuth(request);
     if (agentId) {
+      const requiredScope = requiredAgentScope(pathname);
+      if (requiredScope && !agentHasScope(agentId, requiredScope)) {
+        return NextResponse.json(
+          {
+            error: "Forbidden",
+            message: `Agent key lacks required scope: ${requiredScope}`,
+          },
+          { status: 403 }
+        );
+      }
       return NextResponse.next();
     }
 

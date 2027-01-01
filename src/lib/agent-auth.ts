@@ -52,11 +52,53 @@ function getAgentKeys(): Map<string, string> {
   return _agentKeys;
 }
 
+// Parse per-agent service scopes from AGENT_KEY_SCOPES (memoized).
+// Grammar: agentId:scope1,scope2,agentId2:scope3 — a token containing ":"
+// starts a new agent entry; a bare token adds a scope to the current agent.
+let _agentScopes: Map<string, Set<string>> | null = null;
+
+function getAgentScopes(): Map<string, Set<string>> {
+  if (_agentScopes) return _agentScopes;
+
+  _agentScopes = new Map();
+  const raw = process.env.AGENT_KEY_SCOPES || "";
+  let current: Set<string> | null = null;
+
+  for (const token of raw.split(",")) {
+    const entry = token.trim();
+    if (!entry) continue;
+
+    const colonIndex = entry.indexOf(":");
+    if (colonIndex !== -1) {
+      const agentId = entry.slice(0, colonIndex).trim();
+      const scope = entry.slice(colonIndex + 1).trim();
+      if (!agentId) continue;
+
+      current = _agentScopes.get(agentId) ?? new Set<string>();
+      _agentScopes.set(agentId, current);
+      if (scope) current.add(scope);
+    } else if (current) {
+      current.add(entry);
+    }
+  }
+
+  return _agentScopes;
+}
+
+/**
+ * True when the agent holds the given service scope. Agents with no
+ * AGENT_KEY_SCOPES entry hold no scopes (critical prefixes default-deny).
+ */
+export function agentHasScope(agentId: string, scope: string): boolean {
+  return getAgentScopes().get(agentId)?.has(scope) ?? false;
+}
+
 /**
  * Reset the agent keys cache (for testing)
  */
 export function resetAgentKeysCache(): void {
   _agentKeys = null;
+  _agentScopes = null;
 }
 
 // ============================================================================
@@ -98,9 +140,13 @@ function constantTimeEqual(a: string, b: string): boolean {
  * - X-Agent-Key: The agent's API key
  *
  * @param request - The incoming request
+ * @param requiredScope - Optional service scope the agent must hold
  * @returns Agent ID if valid, null if invalid
  */
-export function validateAgentAuth(request: NextRequest): string | null {
+export function validateAgentAuth(
+  request: NextRequest,
+  requiredScope?: string
+): string | null {
   const agentId = request.headers.get("X-Agent-Id");
   const agentKey = request.headers.get("X-Agent-Key");
 
@@ -112,6 +158,10 @@ export function validateAgentAuth(request: NextRequest): string | null {
   const expectedKey = keys.get(agentId) ?? DUMMY_KEY;
 
   if (!keys.has(agentId) || !constantTimeEqual(agentKey, expectedKey)) {
+    return null;
+  }
+
+  if (requiredScope && !agentHasScope(agentId, requiredScope)) {
     return null;
   }
 

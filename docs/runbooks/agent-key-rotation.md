@@ -77,10 +77,31 @@ Restore the previous value of `KANBAN_AGENT_KEYS` and the agent `.env`, then
 restart the AMC service again. Both the old and new key must be valid only
 during the window; at no point should a revoked key stay in the list.
 
+## Service scopes (`AGENT_KEY_SCOPES`)
+
+Agent keys can be limited to named service scopes. Grammar:
+
+```
+AGENT_KEY_SCOPES=agentId:scope1,scope2,agentId2:scope3
+```
+
+A token containing `:` starts a new agent entry; a bare token adds a scope to
+the current agent. Critical prefixes are **default-deny** for agent keys — an
+agent without the scope (or without any entry at all) gets `403`:
+
+| Prefix                              | Required scope |
+| ----------------------------------- | -------------- |
+| `/api/terminal`                     | `terminal`     |
+| `/api/files`                        | `files`        |
+| `/api/gateway`, `/api/openclaw`     | `gateway`      |
+
+Non-critical prefixes stay open to any valid agent key, and browser sessions
+are unaffected by scopes. Rotating a key does not change its scopes: update
+`AGENT_KEY_SCOPES` in the same window if the agent's permissions change.
+
 ## Notes
 
-- Per-service scopes (`AGENT_KEY_SCOPES`) are a proposed F-AMC-4 design and are
-  **not implemented**; today any valid agent key is a full operator for the
-  agent-or-session prefixes in `middleware.ts`.
+- An invalid key on a scoped prefix returns `401`; a valid key missing the
+  scope returns `403`.
 - Rotating an agent key does not invalidate other agents' keys or the admin
   session password.

@@ -308,3 +308,105 @@ describe("middleware page-route branches", () => {
     expect(location.searchParams.get("from")).toBe("/office");
   });
 });
+
+// --- F-AMC-4: agent key scopes, default-deny on critical prefixes ---
+
+describe("middleware agent key scopes (F-AMC-4)", () => {
+  const prevScopes = process.env.AGENT_KEY_SCOPES;
+  const prevKeys = process.env.OPENCLAW_AGENT_KEYS;
+
+  beforeEach(() => {
+    process.env.OPENCLAW_AGENT_KEYS =
+      "scoped-agent:key-scoped,plain-agent:key-plain,read-agent:key-read";
+    // Grammar: agentId:scope1,scope2,agentId2:scope3
+    process.env.AGENT_KEY_SCOPES =
+      "scoped-agent:kanban,terminal,files,notifications,read-agent:read";
+    resetAgentKeysCache();
+  });
+
+  afterEach(() => {
+    if (prevScopes === undefined) delete process.env.AGENT_KEY_SCOPES;
+    else process.env.AGENT_KEY_SCOPES = prevScopes;
+    if (prevKeys === undefined) delete process.env.OPENCLAW_AGENT_KEYS;
+    else process.env.OPENCLAW_AGENT_KEYS = prevKeys;
+    resetAgentKeysCache();
+    vi.restoreAllMocks();
+  });
+
+  function agentRequest(path: string, agentId: string, agentKey: string) {
+    return new NextRequest(new URL(`http://localhost${path}`), {
+      headers: { "X-Agent-Id": agentId, "X-Agent-Key": agentKey },
+    });
+  }
+
+  it("denies /api/terminal to a valid key with no AGENT_KEY_SCOPES entry (default deny)", async () => {
+    const response = await middleware(
+      agentRequest("/api/terminal", "plain-agent", "key-plain")
+    );
+    expect(response.status).toBe(403);
+  });
+
+  it("denies /api/terminal to a valid key holding an unrelated scope", async () => {
+    const response = await middleware(
+      agentRequest("/api/terminal", "read-agent", "key-read")
+    );
+    expect(response.status).toBe(403);
+  });
+
+  it("allows /api/terminal with the terminal scope", async () => {
+    const response = await middleware(
+      agentRequest("/api/terminal", "scoped-agent", "key-scoped")
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("allows /api/files with the files scope and denies without it", async () => {
+    const allowed = await middleware(
+      agentRequest("/api/files/read", "scoped-agent", "key-scoped")
+    );
+    expect(allowed.status).toBe(200);
+
+    const denied = await middleware(
+      agentRequest("/api/files/read", "read-agent", "key-read")
+    );
+    expect(denied.status).toBe(403);
+  });
+
+  it("requires the gateway scope for /api/gateway and /api/openclaw", async () => {
+    for (const path of ["/api/gateway/status", "/api/openclaw/config"]) {
+      const denied = await middleware(agentRequest(path, "scoped-agent", "key-scoped"));
+      expect(denied.status, path).toBe(403);
+    }
+
+    process.env.AGENT_KEY_SCOPES = "scoped-agent:gateway";
+    resetAgentKeysCache();
+    for (const path of ["/api/gateway/status", "/api/openclaw/config"]) {
+      const allowed = await middleware(agentRequest(path, "scoped-agent", "key-scoped"));
+      expect(allowed.status, path).toBe(200);
+    }
+  });
+
+  it("leaves non-critical prefixes open to any valid agent key", async () => {
+    const response = await middleware(
+      agentRequest("/api/kanban/tasks", "plain-agent", "key-plain")
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("returns 401 (not 403) for an invalid key on a critical prefix", async () => {
+    const response = await middleware(
+      agentRequest("/api/terminal", "scoped-agent", "wrong-key")
+    );
+    expect(response.status).toBe(401);
+  });
+
+  it("keeps browser sessions allowed on critical prefixes without agent headers", async () => {
+    vi.spyOn(jwtUtils, "isValidToken").mockResolvedValue(true);
+    const response = await middleware(
+      new NextRequest(new URL("http://localhost/api/terminal"), {
+        headers: { Authorization: `Bearer ${AUTH_TOKEN}` },
+      })
+    );
+    expect(response.status).toBe(200);
+  });
+});
